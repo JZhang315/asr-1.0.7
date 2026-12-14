@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complete Multiplayer Game Server Architecture — C++ / Unity / 30K Clients</title>
+<style>
+:root{--bg:#f3f6fb;--paper:#fff;--ink:#172338;--muted:#5d6a7e;--line:#dce4ef;--blue:#2458b8;--bluebg:#edf3ff;--green:#16784b;--greenbg:#eaf7ef;--orange:#985510;--orangebg:#fff4e6;--red:#a22d37;--redbg:#fff0f1;--code:#101a2a;--shadow:0 8px 24px rgba(22,40,74,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:var(--blue);overflow-wrap:anywhere}a:hover{text-decoration:none}
+header{background:linear-gradient(135deg,#102643,#1d4d87 58%,#237983);color:#fff;padding:54px 24px 46px}.hero{max-width:1260px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;font-weight:700;opacity:.8}
+h1{font-size:clamp(2rem,4.1vw,3.35rem);line-height:1.1;max-width:1050px;margin:12px 0}header p{max-width:980px;color:#e4effc;font-size:1.08rem}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pills span{border:1px solid #ffffff55;border-radius:999px;padding:5px 11px;font-size:.82rem}
+.layout{max-width:1300px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px}
+nav{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}nav h2{font-size:1rem;margin:0 0 10px}nav a{display:block;text-decoration:none;color:#35445c;padding:3px 0;font-size:.84rem}nav a:hover{color:var(--blue)}
+main{min-width:0}section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:27px;margin-bottom:22px;box-shadow:var(--shadow)}
+h2{font-size:1.62rem;line-height:1.25;margin:0 0 15px}h3{font-size:1.17rem;margin:24px 0 8px}h4{font-size:1rem;margin:17px 0 6px}p{margin:9px 0}.lead{font-size:1.07rem;color:#34445c}.muted,.caption{font-size:.86rem;color:var(--muted)}
+.callout{padding:14px 17px;border-left:4px solid var(--blue);background:var(--bluebg);border-radius:8px;margin:15px 0}.good{border-left-color:var(--green);background:var(--greenbg)}.warn{border-left-color:#c17a22;background:var(--orangebg)}.danger{border-left-color:var(--red);background:var(--redbg)}
+.badge{display:inline-block;border-radius:999px;padding:3px 9px;font-size:.75rem;font-weight:700;background:#eaf0f7;color:#31415c}.badge.green{background:#e4f5eb;color:#12663e}.badge.orange{background:#fff0d8;color:#88500e}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}.card h3,.card h4{margin-top:0}.kpi{font-size:2rem;font-weight:800;line-height:1.1;color:var(--blue)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.9rem}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#eff3f9}
+pre{background:var(--code);color:#e8eef8;padding:17px;border-radius:11px;overflow:auto;font:.84rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}p code,li code,td code{background:#edf1f7;padding:2px 5px;border-radius:4px;color:#26364e}
+figure{margin:17px 0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#f5f7fa}figcaption{font-size:.82rem;color:var(--muted);margin-top:7px}
+.diagram{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fbfcff;padding:12px;margin:17px 0}.diagram svg{display:block;width:100%;height:auto;min-width:640px}
+.bx{fill:#edf3ff;stroke:#7f9ed6;stroke-width:1.5}.gr{fill:#eaf7ef;stroke:#67aa83;stroke-width:1.5}.or{fill:#fff3e4;stroke:#d5a05d;stroke-width:1.5}.gy{fill:#f0f3f8;stroke:#9aa8b9;stroke-width:1.5}.tx{font:600 14px Inter,Arial,sans-serif;fill:#1b2b45}.sub{font:12px Inter,Arial,sans-serif;fill:#58677d}.arr{stroke:#63748d;stroke-width:2;fill:none;marker-end:url(#ar)}
+ol,ul{padding-left:24px}li{margin:5px 0}footer{max-width:1300px;margin:0 auto 48px;padding:0 18px;color:var(--muted);font-size:.85rem}
+@media(max-width:950px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){section{padding:18px}.grid,.grid3{grid-template-columns:1fr}header{padding:35px 20px}}
+@media print{body{background:white}.layout{display:block;margin:0;max-width:none}nav{display:none}section{box-shadow:none;break-inside:avoid}header{print-color-adjust:exact;background:#173e70!important}a{color:#173e70}}
+</style>
+</head>
+<body>
+<header><div class="hero">
+<div class="eyebrow">Complete engineering design document · consolidated edition</div>
+<h1>Production Architecture for a C++ / Unity Multiplayer Game Server</h1>
+<p>End-to-end design for 5,000–30,000 concurrent players: event-driven TCP/TLS networking, Boost.Asio IO threads, worker pools, server-authoritative battle simulation, distributed Gateways, Redis session ownership, Battle Nodes, reconnection, capacity planning, deployment, security, monitoring and implementation.</p>
+<div class="pills"><span>C++20/23 server</span><span>Unity / C# client</span><span>TCP + TLS only</span><span>1v1 · 2v2 · 4v4</span><span>3G resilience</span><span>56-core / 112-thread examples</span><span>30K target architecture</span></div>
+</div></header>
+<div class="layout">
+<nav>
+<h2>Contents</h2>
+<a href="#executive">1. Executive recommendation</a>
+<a href="#requirements">2. Requirements and assumptions</a>
+<a href="#mental-model">3. How server architecture works</a>
+<a href="#thread-models">4. Threading models</a>
+<a href="#overall">5. Complete system architecture</a>
+<a href="#connection-flow">6. Connection flow and two channels</a>
+<a href="#gateway-routing">7. Distributed Gateway routing</a>
+<a href="#session-registry">8. Redis session registry</a>
+<a href="#ownership">9. Session ownership and fencing</a>
+<a href="#reconnect">10. Reconnection and failure handling</a>
+<a href="#battle">11. Battle rooms and simulation</a>
+<a href="#workers">12. Battle worker architecture</a>
+<a href="#asio">13. Boost.Asio, epoll and strands</a>
+<a href="#protocol">14. TCP/TLS packet protocol</a>
+<a href="#unity">15. Unity C# implementation</a>
+<a href="#services">16. Login, lobby and matchmaking</a>
+<a href="#data">17. PostgreSQL and Redis</a>
+<a href="#coordinator">18. Battle coordinator and allocation</a>
+<a href="#deployment">19. Multi-server physical deployment</a>
+<a href="#cpu">20. 56-core CPU and capacity mathematics</a>
+<a href="#thirtyk">21. 30,000-client architecture and sizing</a>
+<a href="#bandwidth">22. Bandwidth and packet-rate estimates</a>
+<a href="#security">23. Security and anti-cheat</a>
+<a href="#monitoring">24. Monitoring and operations</a>
+<a href="#testing">25. Stress tests and benchmark plan</a>
+<a href="#roadmap">26. Development roadmap</a>
+<a href="#source-tree">27. Project directory structure</a>
+<a href="#references">28. Images and reference URLs</a>
+<a href="#final">29. Final decisions</a>
+</nav>
+<main>
+
+<section id="executive">
+<h2>1. Executive recommendation</h2>
+<p class="lead">Build a hybrid distributed game server: event-driven networking for thousands of sockets, a dedicated battle worker pool for simulation, message queues between networking and game logic, and asynchronous persistence. Each battle has one owning worker at a time, but you do not create one OS thread per client or one OS thread per battle.</p>
+<div class="callout good"><strong>Recommended core design:</strong> Boost.Asio <code>io_context</code> pool + per-session strands + bounded queues + single-owner battle workers + separate control and battle connections + Redis-backed session registry + Battle Coordinator.</div>
+<div class="grid">
+<div class="card"><div class="kpi">8</div><strong>Network IO threads</strong><p class="muted">Initial tuning point for a 56-core machine; many sockets per thread.</p></div>
+<div class="card"><div class="kpi">32</div><strong>Battle workers</strong><p class="muted">Initial tuning point; each worker owns multiple battles.</p></div>
+<div class="card"><div class="kpi">4</div><strong>Service workers</strong><p class="muted">Login, lobby, matchmaking and coordinator tasks.</p></div>
+<div class="card"><div class="kpi">4</div><strong>Persistence/background</strong><p class="muted">Database writes, logs and non-real-time work.</p></div>
+</div>
+<p class="muted">This is an initial software-thread/resource budget, not a mandatory CPU affinity map. Eight physical cores are left as illustrative OS/interrupt/burst headroom. Benchmark alternative configurations before production.</p>
+<h3>Non-negotiable architecture rules</h3>
+<ol>
+<li>Never create one OS thread per player.</li>
+<li>Do not create one OS thread per battle; use a worker pool.</li>
+<li>One battle state has exactly one owner thread at a time.</li>
+<li>Network callbacks enqueue commands; they do not mutate battle state.</li>
+<li>Never wait for PostgreSQL or Redis inside a simulation tick.</li>
+<li>Use bounded queues and backpressure.</li>
+<li>Never trust client-supplied position, HP, damage, cooldown or win result.</li>
+<li>Separate control Gateway ownership from Battle Node ownership.</li>
+<li>Use a distributed session registry to find an already-connected player's Gateway.</li>
+<li>Support reconnect independently of the lifetime of any TCP socket.</li>
+</ol>
+</section>
+
+<section id="requirements">
+<h2>2. Requirements and assumptions</h2>
+<table><tr><th>Item</th><th>Requirement / selected design</th></tr>
+<tr><td>Concurrent clients</td><td>Initial 5,000–10,000; later target 30,000.</td></tr>
+<tr><td>Client</td><td>Unity / C#.</td></tr><tr><td>Server</td><td>C++20 or C++23.</td></tr>
+<tr><td>Transport</td><td>TCP + TLS only for the current design.</td></tr>
+<tr><td>Battle modes</td><td>2 players (1v1), 4 players (2v2), 8 players (4v4).</td></tr>
+<tr><td>Battle duration</td><td>2–10 minutes.</td></tr><tr><td>Gameplay</td><td>Real-time movement and attacks; server-authoritative.</td></tr>
+<tr><td>Network quality</td><td>3G-like latency, jitter, packet loss and temporary disconnections.</td></tr>
+<tr><td>Deployment</td><td>Multiple physical servers, horizontally scalable.</td></tr>
+<tr><td>Example CPU</td><td>56 physical cores / 112 logical hardware threads.</td></tr>
+</table>
+<div class="callout warn"><strong>Capacity caveat:</strong> Connected clients and active battle players are different workloads. Capacity depends on active battle count, per-battle tick CPU cost, entity count, collision/pathfinding, snapshot bytes, TLS cost, message rate, network bandwidth and failure headroom. All figures below are models to validate, not benchmark results from your machine.</div>
+</section>
+
+<section id="mental-model">
+<h2>3. How server architecture works: simple mental model</h2>
+<div class="grid">
+<div class="card"><h3>Network IO</h3><p>Receives and sends bytes. It should not spend time doing complex game simulation or blocking database work.</p></div>
+<div class="card"><h3>Business services</h3><p>Handle login, lobby, matchmaking, room creation and battle assignment.</p></div>
+<div class="card"><h3>Battle workers</h3><p>Run game simulation. Each battle is owned by one worker so its state is not concurrently modified.</p></div>
+<div class="card"><h3>Data services</h3><p>Store durable records and transient metadata. They must not block the real-time simulation loop.</p></div>
+</div>
+<p>Think of a restaurant: network IO is the receptionist taking orders; queues are order slips; battle workers are chefs preparing independent tables; database workers record bills after the work is complete. A receptionist does not cook every meal and a chef does not wait for a database query before finishing a dish.</p>
+</section>
+
+<section id="thread-models">
+<h2>4. Threading models</h2>
+<h3>4.1 One thread per client</h3>
+<pre>Client 001 → Thread 001
+Client 002 → Thread 002
+Client 003 → Thread 003
+...
+Client 30000 → Thread 30000</pre>
+<p>Simple to understand, but 30,000 threads create excessive stacks, scheduler overhead, context switches and synchronization complexity. <span class="badge" style="background:#fff0f1;color:#a22d37">Do not use</span></p>
+<h3>4.2 Event-driven networking</h3>
+<p>A small number of IO threads manage many sockets. Linux notifies the application when socket operations can progress. The IO thread performs a short handler and returns to the event loop instead of blocking on one client.</p>
+<div class="diagram"><svg viewBox="0 0 900 320" role="img" aria-label="Event-driven network IO">
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#63748d"/></marker></defs>
+<rect class="bx" x="300" y="15" width="300" height="52" rx="10"/><text class="tx" x="450" y="38" text-anchor="middle">30,000 client sessions</text><text class="sub" x="450" y="55" text-anchor="middle">many sockets, not many threads</text>
+<path class="arr" d="M450 67 V105"/><rect class="gr" x="250" y="105" width="400" height="58" rx="10"/><text class="tx" x="450" y="130" text-anchor="middle">Event notification / async IO</text><text class="sub" x="450" y="149" text-anchor="middle">epoll readiness/completion via Asio backend</text>
+<path class="arr" d="M450 163 V195"/>
+<rect class="bx" x="35" y="195" width="190" height="70" rx="10"/><text class="tx" x="130" y="224" text-anchor="middle">IO Thread 1</text><text class="sub" x="130" y="245" text-anchor="middle">many sessions</text>
+<rect class="bx" x="255" y="195" width="190" height="70" rx="10"/><text class="tx" x="350" y="224" text-anchor="middle">IO Thread 2</text><text class="sub" x="350" y="245" text-anchor="middle">many sessions</text>
+<rect class="bx" x="475" y="195" width="190" height="70" rx="10"/><text class="tx" x="570" y="224" text-anchor="middle">IO Thread 3</text><text class="sub" x="570" y="245" text-anchor="middle">many sessions</text>
+<rect class="bx" x="695" y="195" width="170" height="70" rx="10"/><text class="tx" x="780" y="224" text-anchor="middle">IO Thread N</text><text class="sub" x="780" y="245" text-anchor="middle">many sessions</text>
+<text class="sub" x="450" y="300" text-anchor="middle">An IO thread services whichever socket has work ready.</text>
+</svg></div>
+<p>Use event-driven IO for accept, TLS handshake, reads, writes, heartbeat timers and connection lifecycle. The thread does not need to wait for one specific player.</p>
+<h3>4.3 Thread pool</h3>
+<p>A fixed number of threads are created once and reused. Tasks are placed in a queue and a worker executes the next task.</p>
+<pre>ThreadPool pool(4);
+pool.Enqueue([] { ValidateLogin(); });
+pool.Enqueue([] { RunMatchmakingTask(); });
+pool.Enqueue([] { PersistBattleResult(); });</pre>
+<p>Use separate pools or executors for different workloads. Do not put blocking database tasks and latency-sensitive simulation into one unlimited global pool.</p>
+<h3>4.4 Recommended hybrid model</h3>
+<ul><li>Event-driven network IO for sockets.</li><li>Service worker pool for login/lobby/matchmaking.</li><li>Battle worker pool for fixed-rate game simulation.</li><li>Persistence workers for database writes.</li><li>Bounded message queues between each layer.</li></ul>
+</section>
+
+<section id="overall">
+<h2>5. Complete system architecture</h2>
+<div class="diagram"><svg viewBox="0 0 1000 700" role="img" aria-label="Complete distributed game server architecture">
+<defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#63748d"/></marker></defs>
+<rect class="bx" x="355" y="15" width="290" height="50" rx="10"/><text class="tx" x="500" y="45" text-anchor="middle">Unity / C# clients</text>
+<path class="arr" d="M500 65 V95"/><rect class="gy" x="345" y="95" width="310" height="50" rx="10"/><text class="tx" x="500" y="125" text-anchor="middle">DDoS protection + HA load balancer</text>
+<path class="arr" d="M500 145 V175 H235 V200"/><path class="arr" d="M500 175 H765 V200"/>
+<rect class="bx" x="60" y="200" width="350" height="65" rx="10"/><text class="tx" x="235" y="226" text-anchor="middle">Gateway cluster</text><text class="sub" x="235" y="247" text-anchor="middle">control TLS / session ownership</text>
+<rect class="gr" x="590" y="200" width="350" height="65" rx="10"/><text class="tx" x="765" y="226" text-anchor="middle">Battle Node cluster</text><text class="sub" x="765" y="247" text-anchor="middle">battle TLS / worker pools</text>
+<path class="arr" d="M235 265 V305 H500"/><path class="arr" d="M765 265 V305 H500"/>
+<rect class="gr" x="350" y="305" width="300" height="62" rx="10"/><text class="tx" x="500" y="331" text-anchor="middle">Battle coordinator + node registry</text><text class="sub" x="500" y="351" text-anchor="middle">placement / health / admission control</text>
+<path class="arr" d="M235 265 V425 H190"/><path class="arr" d="M765 265 V425 H810"/>
+<rect class="gy" x="40" y="425" width="300" height="75" rx="10"/><text class="tx" x="190" y="453" text-anchor="middle">Control services</text><text class="sub" x="190" y="476" text-anchor="middle">Login · Lobby · Matchmaking</text>
+<rect class="gy" x="660" y="425" width="300" height="75" rx="10"/><text class="tx" x="810" y="453" text-anchor="middle">Data services</text><text class="sub" x="810" y="476" text-anchor="middle">Redis · PostgreSQL</text>
+<path class="arr" d="M340 462 H420 V367"/><path class="arr" d="M660 462 H580 V367"/>
+<path class="arr" d="M500 367 V545"/>
+<rect class="or" x="290" y="545" width="420" height="75" rx="10"/><text class="tx" x="500" y="575" text-anchor="middle">Monitoring / logs / admin</text><text class="sub" x="500" y="597" text-anchor="middle">Prometheus · Grafana · structured logs</text>
+</svg></div>
+<h3>Logical service responsibilities</h3>
+<table><tr><th>Service</th><th>Responsibility</th></tr>
+<tr><td>Load balancer</td><td>New TCP connections, health checks, backend selection, DDoS/edge integration.</td></tr>
+<tr><td>Gateway</td><td>Control sockets, session ownership, lobby routing, player notifications.</td></tr>
+<tr><td>Authentication</td><td>Account verification, tokens, duplicate login, session issuance.</td></tr>
+<tr><td>Lobby / room</td><td>Online player state, create/join/leave room, ready state.</td></tr>
+<tr><td>Matchmaking</td><td>Queues, player grouping, team allocation.</td></tr>
+<tr><td>Battle Coordinator</td><td>Choose Battle Node, reserve capacity, issue join ticket.</td></tr>
+<tr><td>Battle Node</td><td>Own battle sockets and run battle instances.</td></tr>
+<tr><td>Redis</td><td>Session metadata, queue state, node registry and temporary reservations.</td></tr>
+<tr><td>PostgreSQL</td><td>Accounts, stats, inventory, battle history and results.</td></tr>
+</table>
+<p>Start with modular processes, not necessarily dozens of microservices. Login, lobby and matchmaking can initially share an application process. Split them when independent scaling or failure isolation is justified.</p>
+</section>
+
+<section id="connection-flow">
+<h2>6. Connection flow and two channels</h2>
+<p>Use two logical client connections:</p>
+<table><tr><th>Connection</th><th>Endpoint</th><th>Traffic</th></tr>
+<tr><td>Control TCP/TLS</td><td>Gateway</td><td>Login, lobby, room, matchmaking, account and battle assignment.</td></tr>
+<tr><td>Battle TCP/TLS</td><td>Battle Node</td><td>Movement, attacks, skills, snapshots, battle events and battle reconnect.</td></tr>
+</table>
+<div class="diagram"><svg viewBox="0 0 930 410" role="img" aria-label="Client control and battle connection flow">
+<defs><marker id="ar3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#63748d"/></marker></defs>
+<rect class="bx" x="340" y="15" width="250" height="52" rx="10"/><text class="tx" x="465" y="46" text-anchor="middle">Unity client</text>
+<path class="arr" d="M465 67 V110 H220 V145"/><path class="arr" d="M465 110 H710 V145"/>
+<rect class="gr" x="75" y="145" width="290" height="65" rx="10"/><text class="tx" x="220" y="173" text-anchor="middle">Control TCP/TLS → Gateway</text><text class="sub" x="220" y="193" text-anchor="middle">login / lobby / matchmaking</text>
+<rect class="gr" x="565" y="145" width="290" height="65" rx="10"/><text class="tx" x="710" y="173" text-anchor="middle">Battle TCP/TLS → Battle Node</text><text class="sub" x="710" y="193" text-anchor="middle">movement / combat / snapshots</text>
+<path class="arr" d="M220 210 V255"/><rect class="gy" x="75" y="255" width="290" height="55" rx="10"/><text class="tx" x="220" y="288" text-anchor="middle">Auth + matchmaking + coordinator</text>
+<path class="arr" d="M365 282 H710 V255"/><rect class="gy" x="565" y="255" width="290" height="55" rx="10"/><text class="tx" x="710" y="288" text-anchor="middle">Battle allocation / join ticket</text>
+<text class="sub" x="465" y="365" text-anchor="middle">Control and battle channels fail independently.</text>
+</svg></div>
+<p>Two connections isolate control traffic from battle traffic. TCP still has head-of-line blocking within each stream: a missing segment delays later bytes on that same stream. TCP-only cannot remove this property. Mitigate with compact messages, client prediction, interpolation, bounded queues and coalescing before writes.</p>
+<div class="callout warn"><strong>Transport trade-off:</strong> TCP + TLS is implementable and convenient, but can feel less responsive on lossy 3G than UDP-based gameplay. Since TCP-only is your chosen requirement, design for its limitations. Do not claim TCP_NODELAY eliminates head-of-line blocking; it only changes Nagle/delayed-small-write behavior.</div>
+</section>
+
+<section id="gateway-routing">
+<h2>7. Distributed Gateway routing</h2>
+<h3>Two different questions</h3>
+<div class="grid">
+<div class="card"><h3>New connection</h3><p>“Which Gateway should accept this new TCP connection?”</p><p><strong>Answer:</strong> load balancer.</p></div>
+<div class="card"><h3>Existing player</h3><p>“Which Gateway currently owns player 10001's socket?”</p><p><strong>Answer:</strong> session registry.</p></div>
+</div>
+<p>The load balancer cannot move an established TCP connection to another Gateway. The Gateway that accepted the socket owns it until it closes or the process fails.</p>
+<h3>Example distributed session map</h3>
+<table><tr><th>Player ID</th><th>Gateway ID</th><th>Connection ID</th><th>Generation</th></tr>
+<tr><td>10001</td><td>GW-001</td><td>CONN-A001</td><td>5</td></tr>
+<tr><td>10002</td><td>GW-003</td><td>CONN-C001</td><td>2</td></tr>
+<tr><td>10003</td><td>GW-002</td><td>CONN-B001</td><td>8</td></tr>
+<tr><td>10004</td><td>GW-001</td><td>CONN-A002</td><td>1</td></tr>
+</table>
+<div class="diagram"><svg viewBox="0 0 930 360" role="img" aria-label="Session registry locates player Gateway">
+<defs><marker id="ar4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#63748d"/></marker></defs>
+<rect class="gy" x="20" y="35" width="190" height="70" rx="10"/><text class="tx" x="115" y="63" text-anchor="middle">Matchmaking service</text><text class="sub" x="115" y="85" text-anchor="middle">player_id = 10001</text>
+<path class="arr" d="M210 70 H325"/><rect class="gr" x="325" y="35" width="230" height="70" rx="10"/><text class="tx" x="440" y="63" text-anchor="middle">Redis session registry</text><text class="sub" x="440" y="85" text-anchor="middle">GW-001, CONN-A001, gen 5</text>
+<path class="arr" d="M555 70 H670"/><rect class="bx" x="670" y="35" width="230" height="70" rx="10"/><text class="tx" x="785" y="63" text-anchor="middle">Gateway 1</text><text class="sub" x="785" y="85" text-anchor="middle">internal RPC</text>
+<path class="arr" d="M785 105 V165"/><rect class="gr" x="650" y="165" width="270" height="65" rx="10"/><text class="tx" x="785" y="192" text-anchor="middle">Gateway local session map</text><text class="sub" x="785" y="212" text-anchor="middle">player → ClientSession</text>
+<path class="arr" d="M785 230 V285"/><rect class="bx" x="650" y="285" width="270" height="55" rx="10"/><text class="tx" x="785" y="318" text-anchor="middle">Existing TCP/TLS socket</text>
+</svg></div>
+<p>Redis stores metadata, not the actual socket. The Gateway keeps the live <code>tcp::socket</code>, TLS stream, buffers and connection object in local process memory.</p>
+</section>
+
+<section id="session-registry">
+<h2>8. Redis session registry</h2>
+<h3>Suggested key model</h3>
+<table><tr><th>Key</th><th>Purpose</th><th>Fields</th></tr>
+<tr><td><code>session:control:{player_id}</code></td><td>Control connection owner</td><td>gateway_id, connection_id, generation, status, lease</td></tr>
+<tr><td><code>gateway:{gateway_id}</code></td><td>Gateway directory and health</td><td>private_endpoint, state, capacity, heartbeat</td></tr>
+<tr><td><code>session:battle:{player_id}</code></td><td>Battle connection metadata</td><td>battle_node_id, battle_id, connection_id, generation</td></tr>
+<tr><td><code>battle:{battle_id}</code></td><td>Battle assignment</td><td>node_id, mode, state, players</td></tr>
+</table>
+<h3>Example commands</h3>
+<pre>HSET session:control:10001 \
+  gateway_id GW-001 \
+  connection_id CONN-A001 \
+  generation 5 \
+  status CONNECTED
+
+EXPIRE session:control:10001 30
+
+HGET session:control:10001 gateway_id
+HGETALL session:control:10001</pre>
+<p>A 30-second lease renewed every 10 seconds is one possible starting point, not a universal setting. Tune it to detection and reconnect policy. Refresh asynchronously and avoid a Redis write for every game packet.</p>
+<h3>Gateway directory</h3>
+<pre>HSET gateway:GW-001 \
+  private_endpoint 10.10.1.11:9001 \
+  state ACTIVE \
+  max_sessions 9000 \
+  connected_sessions 6120
+
+EXPIRE gateway:GW-001 15</pre>
+<p>Do not treat a stale Redis record as proof a Gateway is healthy. Use active health checks and lease freshness. Redis is a directory and metadata store, not the transport for all messages.</p>
+</section>
+
+<section id="ownership">
+<h2>9. Session ownership, generation and fencing</h2>
+<p>A reconnect can reach a different Gateway while the old Gateway still thinks its connection is alive. A generation number is a fencing token that identifies the current session owner.</p>
+<table><tr><th>Field</th><th>Before reconnect</th><th>After reconnect</th></tr>
+<tr><td>Player</td><td>10001</td><td>10001</td></tr>
+<tr><td>Gateway</td><td>GW-001</td><td>GW-003</td></tr>
+<tr><td>Connection</td><td>CONN-A001</td><td>CONN-C099</td></tr>
+<tr><td>Generation</td><td>5</td><td>6</td></tr>
+</table>
+<h3>Atomic claim example using Redis Lua</h3>
+<pre>-- KEYS[1] = session key
+-- ARGV[1] = expected generation from validated ticket
+-- ARGV[2] = new gateway ID
+-- ARGV[3] = new connection ID
+-- ARGV[4] = lease seconds
+
+local current = tonumber(
+  redis.call('HGET', KEYS[1], 'generation') or '0'
+)
+local expected = tonumber(ARGV[1])
+
+if current ~= expected then
+  return {0, current}
+end
+
+local next_generation = current + 1
+
+redis.call('HSET', KEYS[1],
+  'gateway_id', ARGV[2],
+  'connection_id', ARGV[3],
+  'generation', next_generation,
+  'status', 'CONNECTED'
+)
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[4]))
+
+return {1, next_generation}</pre>
+<div class="callout warn"><strong>Important security detail:</strong> Validate the reconnect credential before executing the claim script. This is an illustrative compare-and-update operation, not a complete authentication protocol. Redis Cluster scripts must obey key hash-slot constraints.</div>
+<h3>Lease renewal and disconnect cleanup</h3>
+<ul>
+<li>A Gateway renews only if stored Gateway ID and generation still match its local session.</li>
+<li>If renewal fails or the session is superseded, stop accepting commands for that old session and close/disable it.</li>
+<li>When an old socket closes, delete the registry key only if connection ID and generation still match that socket.</li>
+<li>Never let an old disconnect callback delete a newer session record.</li>
+</ul>
+<p><strong>Fencing limitation:</strong> Generation checks in the registry do not magically stop a partitioned old Gateway from writing bytes already queued on its socket. Use lease expiry, local fail-closed behavior, invalidation messages and generation validation in downstream authoritative services for sensitive actions. The Battle Node must independently validate battle session ownership.</p>
+</section>
+
+<section id="reconnect">
+<h2>10. Reconnection and failure handling</h2>
+<h3>Player disconnect state machine</h3>
+<div class="diagram"><svg viewBox="0 0 930 300" role="img" aria-label="Player reconnect states">
+<rect class="gr" x="25" y="30" width="160" height="60" rx="10"/><text class="tx" x="105" y="65" text-anchor="middle">CONNECTED</text>
+<rect class="or" x="260" y="30" width="170" height="60" rx="10"/><text class="tx" x="345" y="65" text-anchor="middle">DISCONNECTED</text>
+<rect class="or" x="505" y="30" width="180" height="60" rx="10"/><text class="tx" x="595" y="65" text-anchor="middle">GRACE PERIOD</text>
+<rect class="gr" x="505" y="180" width="180" height="60" rx="10"/><text class="tx" x="595" y="215" text-anchor="middle">RECONNECTED</text>
+<rect class="gy" x="740" y="180" width="165" height="60" rx="10"/><text class="tx" x="822" y="215" text-anchor="middle">AI / AFK policy</text>
+<path class="arr" d="M185 60 H260"/><path class="arr" d="M430 60 H505"/><path class="arr" d="M595 90 V180"/><path class="arr" d="M685 210 H740"/>
+<text class="sub" x="220" y="47" text-anchor="middle">socket lost</text><text class="sub" x="465" y="47" text-anchor="middle">timer</text><text class="sub" x="615" y="140" text-anchor="middle">valid token</text><text class="sub" x="712" y="195" text-anchor="middle">timeout</text>
+</svg></div>
+<ol>
+<li>Detect disconnect or heartbeat timeout.</li><li>Preserve player and battle state.</li><li>Start 30–60 second grace period (tune by design).</li><li>Continue battle for connected players.</li><li>Client reconnects to public endpoint and proves identity.</li><li>New Gateway claims a new generation.</li><li>Battle Node independently rebinds battle session if needed.</li><li>Send full authoritative state snapshot and resume.</li>
+</ol>
+<h3>Reconnect credential</h3>
+<ul><li>Use high-entropy short-lived token or signed ticket.</li><li>Bind to player ID, battle ID where applicable, expiry and purpose.</li><li>Rotate after successful reconnect.</li><li>Do not bind only to IP address; mobile IP can change and carrier NAT is shared.</li><li>Use exponential backoff with jitter to avoid reconnect storms.</li></ul>
+<h3>Failure matrix</h3>
+<table><tr><th>Failure</th><th>Recommended response</th></tr>
+<tr><td>Player network loss</td><td>Preserve battle state and allow reconnect.</td></tr>
+<tr><td>Gateway process crash</td><td>Control sockets on that process are lost; clients reconnect to healthy Gateways.</td></tr>
+<tr><td>Gateway host failure</td><td>Same as crash; N+1 capacity must absorb reconnects.</td></tr>
+<tr><td>Battle Node crash</td><td>Initial release: abort affected matches cleanly and persist failure. Later add replication/event-log recovery if required.</td></tr>
+<tr><td>Database outage</td><td>Queue/retry persistence outside battle tick; idempotent result writes.</td></tr>
+<tr><td>Redis outage</td><td>Fail closed for new ownership changes if correctness cannot be guaranteed; keep established local sessions only under an explicit degraded-mode policy.</td></tr>
+</table>
+</section>
+
+<section id="battle">
+<h2>11. Battle rooms and simulation</h2>
+<div class="grid3">
+<div class="card"><h3>1v1</h3><div class="kpi">2</div><p>One player on each team.</p></div>
+<div class="card"><h3>2v2</h3><div class="kpi">4</div><p>Two players on each team.</p></div>
+<div class="card"><h3>4v4</h3><div class="kpi">8</div><p>Four players on each team.</p></div>
+</div>
+<h3>Battle lifecycle</h3>
+<pre>WAITING → COUNTDOWN → RUNNING → FINISHED
+                  ↘ player disconnected:
+                    preserve state / reconnect grace</pre>
+<h3>Server-authoritative game logic</h3>
+<table><tr><th>Subsystem</th><th>Responsibility</th></tr>
+<tr><td>MovementSystem</td><td>Movement intent, speed limits, map bounds, movement state.</td></tr>
+<tr><td>CombatSystem</td><td>Attack validity, target, range, cooldown, damage.</td></tr>
+<tr><td>SkillSystem</td><td>Skill validation, resource, cooldown and effects.</td></tr>
+<tr><td>HealthSystem</td><td>HP, death and respawn if supported.</td></tr>
+<tr><td>CollisionSystem</td><td>Hit detection and collision rules.</td></tr>
+<tr><td>TeamSystem</td><td>Friendly/enemy relationships.</td></tr>
+<tr><td>ResultSystem</td><td>Victory, defeat, timeout and result.</td></tr>
+</table>
+<h3>Initial simulation cadence</h3>
+<table><tr><th>Parameter</th><th>Initial setting</th><th>Notes</th></tr>
+<tr><td>Server simulation</td><td>20 Hz</td><td>50 ms fixed step.</td></tr>
+<tr><td>Client input</td><td>10–20 Hz</td><td>Coalesce unsent movement input.</td></tr>
+<tr><td>Server snapshots</td><td>10 Hz</td><td>Start here; tune from playtesting.</td></tr>
+<tr><td>Client rendering</td><td>60 FPS/device-dependent</td><td>Independent of server tick.</td></tr>
+<tr><td>Interpolation buffer</td><td>100–200 ms starting point</td><td>Tune to jitter; adds visual delay.</td></tr>
+</table>
+<p>Twenty Hz is a starting point for a simple battle game, not a universal recommendation. Benchmark 20 Hz and 30 Hz using real collision/entity counts and target device/network conditions.</p>
+<h3>Input intent and server validation</h3>
+<pre>// Client sends:
+move_x = 1000;
+move_y = 0;
+attack_pressed = false;
+
+// Server computes:
+new_x = old_x + velocity_x * delta_time;
+new_y = old_y + velocity_y * delta_time;
+
+// Server validates speed, bounds, player state,
+// target, team, attack range and cooldown.</pre>
+<p>Never accept arbitrary client position or damage as authoritative.</p>
+<h3>BattleInstance interface</h3>
+<pre>enum class BattleState { WAITING, COUNTDOWN, RUNNING, FINISHED };
+enum class RoomType { DUEL_1V1, TEAM_2V2, TEAM_4V4 };
+
+class BattleInstance {
+public:
+  uint64_t battle_id;
+  RoomType room_type;
+  BattleState state;
+  std::vector<Player> players;
+  uint64_t current_tick;
+
+  void Initialize();
+  void Start();
+  void ProcessInput(const PlayerInput& input);
+  void UpdateFixed(float dt);
+  void UpdateMovement(float dt);
+  void UpdateCombat(float dt);
+  void UpdateSkills(float dt);
+  void CheckVictory();
+  BattleSnapshot CreateSnapshot();
+  void Finish();
+};</pre>
+<p>Keep this library independent from sockets, TLS, Redis and SQL. It should run in unit tests and benchmarks without a network server.</p>
+</section>
+
+<section id="workers">
+<h2>12. Battle worker architecture</h2>
+<p>The original “one battle, one thread” requirement is implemented as <strong>one worker owns a battle</strong>, not one OS thread per battle. A worker owns many battles and is the only thread allowed to mutate their state.</p>
+<div class="diagram"><svg viewBox="0 0 950 400" role="img" aria-label="Battle worker pool ownership diagram">
+<rect class="bx" x="350" y="15" width="250" height="52" rx="10"/><text class="tx" x="475" y="46" text-anchor="middle">Battle scheduler / manager</text>
+<path class="arr" d="M475 67 V105 H120 V135"/><path class="arr" d="M475 105 H355 V135"/><path class="arr" d="M475 105 H590 V135"/><path class="arr" d="M475 105 H825 V135"/>
+<rect class="gr" x="25" y="135" width="190" height="65" rx="10"/><text class="tx" x="120" y="162" text-anchor="middle">Worker 0</text><text class="sub" x="120" y="182" text-anchor="middle">one owner thread</text>
+<rect class="gr" x="260" y="135" width="190" height="65" rx="10"/><text class="tx" x="355" y="162" text-anchor="middle">Worker 1</text><text class="sub" x="355" y="182" text-anchor="middle">one owner thread</text>
+<rect class="gr" x="495" y="135" width="190" height="65" rx="10"/><text class="tx" x="590" y="162" text-anchor="middle">Worker 2</text><text class="sub" x="590" y="182" text-anchor="middle">one owner thread</text>
+<rect class="gr" x="730" y="135" width="190" height="65" rx="10"/><text class="tx" x="825" y="162" text-anchor="middle">Worker N</text><text class="sub" x="825" y="182" text-anchor="middle">one owner thread</text>
+<path class="arr" d="M120 200 V240"/><path class="arr" d="M355 200 V240"/><path class="arr" d="M590 200 V240"/><path class="arr" d="M825 200 V240"/>
+<rect class="gy" x="25" y="240" width="190" height="110" rx="10"/><text class="tx" x="120" y="267" text-anchor="middle">Battle 1 / 5 / 9</text><text class="sub" x="120" y="291" text-anchor="middle">Battle 1</text><text class="sub" x="120" y="312" text-anchor="middle">Battle 5</text><text class="sub" x="120" y="333" text-anchor="middle">Battle 9 ...</text>
+<rect class="gy" x="260" y="240" width="190" height="110" rx="10"/><text class="tx" x="355" y="267" text-anchor="middle">Battle 2 / 6 / 10</text><text class="sub" x="355" y="291" text-anchor="middle">Battle 2</text><text class="sub" x="355" y="312" text-anchor="middle">Battle 6</text><text class="sub" x="355" y="333" text-anchor="middle">Battle 10 ...</text>
+<rect class="gy" x="495" y="240" width="190" height="110" rx="10"/><text class="tx" x="590" y="267" text-anchor="middle">Battle 3 / 7 / 11</text><text class="sub" x="590" y="291" text-anchor="middle">Battle 3</text><text class="sub" x="590" y="312" text-anchor="middle">Battle 7</text><text class="sub" x="590" y="333" text-anchor="middle">Battle 11 ...</text>
+<rect class="gy" x="730" y="240" width="190" height="110" rx="10"/><text class="tx" x="825" y="267" text-anchor="middle">Other battles</text><text class="sub" x="825" y="291" text-anchor="middle">Battle N</text><text class="sub" x="825" y="312" text-anchor="middle">Battle N+4</text><text class="sub" x="825" y="333" text-anchor="middle">...</text>
+</svg></div>
+<h3>Worker loop</h3>
+<pre>class BattleWorker {
+public:
+  void Start();
+  void Stop();
+  void AddBattle(std::unique_ptr<BattleInstance>);
+  void Enqueue(BattleCommand);
+
+private:
+  void Run(std::stop_token stop);
+  void ProcessCommands();
+  void UpdateDueBattles();
+
+  std::jthread thread_;
+  BoundedMpscQueue<BattleCommand> commands_;
+
+  // Accessed only by this worker:
+  std::unordered_map<uint64_t,
+      std::unique_ptr<BattleInstance>> battles_;
+};</pre>
+<p>Use a bounded multi-producer/single-consumer queue (or per-worker queues). Network IO threads are producers; one battle worker is the consumer. Never let other threads mutate the worker's battle map or BattleInstance objects.</p>
+<h3>Fixed tick loop</h3>
+<pre>using Clock = std::chrono::steady_clock;
+constexpr auto tick = std::chrono::milliseconds(50);
+auto next_tick = Clock::now();
+
+while (!stop_requested) {
+    next_tick += tick;
+    ProcessCommands();
+    UpdateDueBattles(0.05f);
+    PublishSnapshots();
+    std::this_thread::sleep_until(next_tick);
+
+    // Record overruns; apply bounded catch-up policy.
+}</pre>
+<p>Production scheduler requirements: monotonic clock, deadline metrics, bounded catch-up, no unlimited catch-up spiral, stagger battle phases, and no blocking IO in the worker. A simple fixed-rate iteration over assigned battles is sufficient for the first version. Consider a timing wheel or min-heap only if varied rates/timers justify it.</p>
+<h3>Input routing flow</h3>
+<pre>TCP/TLS read on IO thread
+  → parse and validate frame
+  → map battle_id to worker_id
+  → enqueue PlayerInput command
+  → IO thread returns to event loop
+
+Battle worker
+  → dequeue command
+  → validate player, sequence and generation
+  → update BattleInstance
+  → produce immutable snapshot/event
+
+IO session executor
+  → bounded write queue
+  → async TLS write</pre>
+</section>
+
+<section id="asio">
+<h2>13. Boost.Asio, epoll and strands</h2>
+<h3>13.1 io_context pool</h3>
+<p>Multiple threads can call <code>io_context::run()</code>. The IO threads execute completion handlers as asynchronous operations finish. On Linux, Boost.Asio uses platform event mechanisms such as epoll, depending on backend and build configuration.</p>
+<pre>boost::asio::io_context io;
+auto guard = boost::asio::make_work_guard(io);
+
+std::vector<std::jthread> io_threads;
+for (int i = 0; i < 8; ++i) {
+    io_threads.emplace_back([&io] { io.run(); });
+}</pre>
+<p>Eight IO threads is a starting value, not a universal optimum. Keep handlers short and non-blocking. Do not run pathfinding or blocking SQL inside an IO callback.</p>
+<h3>13.2 Strand</h3>
+<p>A strand ensures handlers associated with it do not execute concurrently. It is useful when multiple IO threads run one <code>io_context</code> and a session's socket/TLS state must be serialized.</p>
+<pre>class Session {
+  boost::asio::strand<
+    boost::asio::io_context::executor_type> strand_;
+
+  // socket, TLS stream, read buffer, write queue...
+};
+
+// Bind async read/write completion handlers to strand_.
+// One active async_write per stream.
+// Session state is accessed through the strand.</pre>
+<p>A strand does not protect a global map accessed from unrelated strands. Protect the Gateway's local player map using sharding, a mutex, or a serialized manager executor.</p>
+<figure>
+<img src="https://cdn.llfc.club/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20230604151126.png" alt="Boost.Asio IO service pool diagram with multiple io_context instances and worker threads" loading="lazy">
+<figcaption>Illustrative Asio IO-service-pool threading diagram. Source: <a href="https://www.limerence2017.com/2023/06/04/asio19/" target="_blank" rel="noopener">Limerence — Asio IOServicePool multithreading model</a>. Diagram labels are in Chinese; it illustrates separate event contexts and threads.</figcaption>
+</figure>
+<figure>
+<img src="https://habrastorage.org/storage3/091/141/0ae/0911410aea0dac0986814fb88bf67ae0.png" alt="Boost.Asio synchronous and asynchronous I/O flow diagram" loading="lazy">
+<figcaption>Illustrative synchronous versus asynchronous IO workflow. Source: <a href="https://sudonull.com/post/121250-BoostAsio-C-Network-Programming-Chapter-5-Synchronous-vs-Asynchronous" target="_blank" rel="noopener">Boost.Asio C++ Network Programming — Synchronous vs Asynchronous</a>.</figcaption>
+</figure>
+<h3>13.3 Session lifecycle</h3>
+<pre>ACCEPT → TLS_HANDSHAKE → AUTHENTICATING → ACTIVE
+  → SUPERSEDED / DISCONNECTING → CLOSED
+
+Each session owns:
+- socket and TLS stream
+- read state machine and buffers
+- per-session strand
+- bounded outbound queue
+- connection ID and generation</pre>
+</section>
+
+<section id="protocol">
+<h2>14. TCP/TLS packet protocol</h2>
+<h3>14.1 TLS</h3>
+<p>Use TLS 1.3 where supported and TLS 1.2 only for compatibility. Validate server certificates and hostnames in the Unity client. Use mutual TLS for sensitive internal service-to-service traffic.</p>
+<h3>14.2 TCP framing</h3>
+<p>TCP is a byte stream, not a message transport. A read can return part of a frame or multiple frames. Use length-prefixed framing.</p>
+<div class="diagram"><svg viewBox="0 0 900 220" role="img" aria-label="Packet frame layout">
+<rect class="bx" x="20" y="45" width="150" height="100" rx="9"/><text class="tx" x="95" y="77" text-anchor="middle">4 bytes</text><text class="sub" x="95" y="101" text-anchor="middle">Frame length</text>
+<rect class="gr" x="180" y="45" width="145" height="100" rx="9"/><text class="tx" x="252" y="77" text-anchor="middle">2 bytes</text><text class="sub" x="252" y="101" text-anchor="middle">Version</text>
+<rect class="gr" x="335" y="45" width="145" height="100" rx="9"/><text class="tx" x="407" y="77" text-anchor="middle">2 bytes</text><text class="sub" x="407" y="101" text-anchor="middle">Message type</text>
+<rect class="gy" x="490" y="45" width="145" height="100" rx="9"/><text class="tx" x="562" y="77" text-anchor="middle">4 bytes</text><text class="sub" x="562" y="101" text-anchor="middle">Sequence</text>
+<rect class="or" x="645" y="45" width="230" height="100" rx="9"/><text class="tx" x="760" y="77" text-anchor="middle">Variable</text><text class="sub" x="760" y="101" text-anchor="middle">Protobuf payload</text>
+<text class="sub" x="450" y="185" text-anchor="middle">Integer fields in network byte order; length excludes 4-byte prefix.</text>
+</svg></div>
+<table><tr><th>Field</th><th>Size</th><th>Meaning</th></tr>
+<tr><td>Length</td><td>4 bytes</td><td>Bytes after length prefix; validate before allocation.</td></tr>
+<tr><td>Protocol version</td><td>2 bytes</td><td>Version compatibility.</td></tr>
+<tr><td>Message type</td><td>2 bytes</td><td>Dispatch key.</td></tr>
+<tr><td>Sequence</td><td>4 bytes</td><td>Input order and stale/duplicate checks.</td></tr>
+<tr><td>Payload</td><td>Variable</td><td>Protocol Buffers.</td></tr>
+</table>
+<p>Use a 64 KiB initial maximum frame as an example, with much smaller per-message limits for gameplay. Never allocate from an unchecked client-provided length.</p>
+<h3>14.3 Message IDs</h3>
+<table><tr><th>ID</th><th>Message</th><th>ID</th><th>Message</th></tr>
+<tr><td>100</td><td>LOGIN_REQUEST</td><td>101</td><td>LOGIN_RESPONSE</td></tr>
+<tr><td>110</td><td>HEARTBEAT</td><td>120</td><td>CREATE_ROOM</td></tr>
+<tr><td>121</td><td>JOIN_ROOM</td><td>122</td><td>LEAVE_ROOM</td></tr>
+<tr><td>130</td><td>MATCH_REQUEST</td><td>131</td><td>MATCH_FOUND</td></tr>
+<tr><td>140</td><td>BATTLE_JOIN</td><td>141</td><td>BATTLE_START</td></tr>
+<tr><td>150</td><td>PLAYER_INPUT</td><td>151</td><td>BATTLE_SNAPSHOT</td></tr>
+<tr><td>152</td><td>BATTLE_EVENT</td><td>153</td><td>PLAYER_DISCONNECTED</td></tr>
+<tr><td>154</td><td>PLAYER_RECONNECTED</td><td>160</td><td>BATTLE_FINISHED</td></tr>
+<tr><td>170</td><td>RECONNECT_REQUEST</td><td>171</td><td>RECONNECT_RESPONSE</td></tr>
+<tr><td>190</td><td>ERROR_RESPONSE</td><td></td><td></td></tr>
+</table>
+<h3>14.4 Example Protobuf</h3>
+<pre>syntax = "proto3";
+package game.protocol;
+
+message PlayerInput {
+  uint64 battle_id = 1;
+  uint64 player_id = 2;
+  uint32 sequence = 3;
+  uint32 client_tick = 4;
+  sint32 move_x = 5;
+  sint32 move_y = 6;
+  bool attack_pressed = 7;
+  uint64 target_entity_id = 8;
+  uint32 skill_id = 9;
+}
+
+message EntityState {
+  uint64 entity_id = 1;
+  sint32 x_mm = 2;
+  sint32 y_mm = 3;
+  sint32 hp = 4;
+  uint32 state_flags = 5;
+}
+
+message BattleSnapshot {
+  uint64 battle_id = 1;
+  uint64 server_tick = 2;
+  uint32 acknowledged_input_sequence = 3;
+  repeated EntityState entities = 4;
+}</pre>
+<h3>14.5 Network safeguards</h3>
+<ul><li>Handle partial reads and multiple frames in one buffer.</li><li>One serialized write queue per socket and at most one active async write.</li><li>Bound outbound queue bytes/messages.</li><li>Rate-limit inputs and validate payload size/type/version.</li><li>Coalesce obsolete movement/snapshot updates before sending.</li><li>Do not assume bytes already handed to TCP can be selectively discarded.</li><li>Use TCP_NODELAY on gameplay sockets only after measuring.</li><li>Use application heartbeats; TCP keepalive is supplementary.</li></ul>
+</section>
+
+<section id="unity">
+<h2>15. Unity C# implementation</h2>
+<h3>15.1 Suggested Unity project structure</h3>
+<pre>Assets/Scripts/
+  Network/
+    NetworkManager.cs
+    TcpTlsClient.cs
+    PacketReader.cs
+    PacketWriter.cs
+    MessageDispatcher.cs
+    ReconnectManager.cs
+  Authentication/
+    LoginManager.cs
+    SessionManager.cs
+  Lobby/
+    LobbyManager.cs
+    RoomManager.cs
+  Matchmaking/
+    MatchmakingManager.cs
+  Battle/
+    BattleManager.cs
+    BattleInputController.cs
+    BattleStateManager.cs
+    ClientPrediction.cs
+    SnapshotInterpolator.cs
+  UI/
+    LoginUI.cs
+    LobbyUI.cs
+    RoomUI.cs
+    BattleUI.cs
+  Protocol/Generated/
+    login.pb.cs
+    lobby.pb.cs
+    battle.pb.cs</pre>
+<h3>15.2 Network/main-thread boundary</h3>
+<p>Never modify Unity GameObjects from a network background thread. Deserialize network messages, enqueue them, and consume them on Unity's main thread.</p>
+<pre>public class NetworkMessageProcessor : MonoBehaviour
+{
+    private readonly ConcurrentQueue<GameMessage> incoming = new();
+
+    public void Enqueue(GameMessage message)
+        => incoming.Enqueue(message);
+
+    private void Update()
+    {
+        int count = 0;
+        while (count < 500 &&
+               incoming.TryDequeue(out var message)) {
+            ProcessMessage(message);
+            count++;
+        }
+    }
+
+    private void ProcessMessage(GameMessage message)
+    {
+        // Apply Unity object/game state changes here.
+    }
+}</pre>
+<h3>15.3 TLS client skeleton</h3>
+<pre>using System;
+using System.IO;
+using System.Net.Sockets;
+using System.Net.Security;
+using System.Security.Authentication;
+using System.Threading;
+using System.Threading.Tasks;
+
+public sealed class TcpTlsClient : IAsyncDisposable
+{
+    private TcpClient client;
+    private SslStream stream;
+
+    public async Task ConnectAsync(
+        string host, int port, CancellationToken ct)
+    {
+        client = new TcpClient { NoDelay = true };
+        await client.ConnectAsync(host, port, ct);
+
+        stream = new SslStream(client.GetStream());
+
+        var options = new SslClientAuthenticationOptions {
+            TargetHost = host,
+            EnabledSslProtocols =
+                SslProtocols.Tls12 | SslProtocols.Tls13
+        };
+
+        await stream.AuthenticateAsClientAsync(options, ct);
+    }
+
+    public async Task SendAsync(byte[] frame, CancellationToken ct)
+    {
+        // Production: serialize writes through one writer queue.
+        await stream.WriteAsync(frame.AsMemory(), ct);
+    }
+
+    public async Task ReadExactlyAsync(
+        Memory<byte> buffer, CancellationToken ct)
+    {
+        int offset = 0;
+        while (offset < buffer.Length) {
+            int n = await stream.ReadAsync(buffer[offset..], ct);
+            if (n == 0) throw new EndOfStreamException();
+            offset += n;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (stream != null) await stream.DisposeAsync();
+        client?.Dispose();
+    }
+}</pre>
+<div class="callout warn"><strong>Production gaps in the short example:</strong> keep certificate validation enabled; validate hostname/trust chain; serialize writes; implement length-prefix framing and packet limits; coordinate cancellation/reconnect; make disposal race-safe. Check Unity version, scripting backend and platform support. Unity WebGL cannot use ordinary raw TCP sockets; use secure WebSockets for WebGL.</div>
+<h3>15.4 Prediction and interpolation</h3>
+<div class="grid"><div class="card"><h4>Client prediction</h4><p>Render local movement immediately without waiting for round trip.</p></div><div class="card"><h4>Server reconciliation</h4><p>Compare predicted state with authoritative snapshot; correct and replay unacknowledged inputs.</p></div><div class="card"><h4>Remote interpolation</h4><p>Interpolate remote entities between buffered snapshots to smooth jitter.</p></div><div class="card"><h4>Input acknowledgements</h4><p>Snapshot includes highest processed input sequence so client can discard acknowledged inputs.</p></div></div>
+</section>
+
+<section id="services">
+<h2>16. Login, lobby and matchmaking</h2>
+<h3>Login manager</h3>
+<ul><li>Account login and password verification.</li><li>Argon2id password hashing; never store plaintext passwords.</li><li>Session creation, expiry, revocation and duplicate login policy.</li><li>Reconnect credential issuance and validation.</li><li>Rate limiting and audit logging.</li></ul>
+<h3>Matchmaking flow</h3>
+<div class="diagram"><svg viewBox="0 0 920 310" role="img" aria-label="Matchmaking queues for 1v1, 2v2 and 4v4">
+<rect class="bx" x="350" y="10" width="220" height="48" rx="10"/><text class="tx" x="460" y="40" text-anchor="middle">Player enters lobby</text>
+<path class="arr" d="M460 58 V85"/><rect class="gy" x="350" y="85" width="220" height="48" rx="10"/><text class="tx" x="460" y="115" text-anchor="middle">Select mode</text>
+<path class="arr" d="M460 133 V160 H150 V185"/><path class="arr" d="M460 160 V185"/><path class="arr" d="M460 160 H770 V185"/>
+<rect class="gr" x="40" y="185" width="220" height="55" rx="10"/><text class="tx" x="150" y="218" text-anchor="middle">1v1 queue · 2 players</text>
+<rect class="gr" x="350" y="185" width="220" height="55" rx="10"/><text class="tx" x="460" y="218" text-anchor="middle">2v2 queue · 4 players</text>
+<rect class="gr" x="660" y="185" width="220" height="55" rx="10"/><text class="tx" x="770" y="218" text-anchor="middle">4v4 queue · 8 players</text>
+<path class="arr" d="M150 240 V275 H460"/><path class="arr" d="M460 240 V275"/><path class="arr" d="M770 240 V275 H460"/>
+<text class="tx" x="460" y="301" text-anchor="middle">Team allocation → node reservation → battle join</text>
+</svg></div>
+<p>Matchmaking must reserve a battle node before notifying clients. Player membership and team allocation should be atomic so two matchmaker workers cannot reserve the same player twice.</p>
+</section>
+
+<section id="data">
+<h2>17. PostgreSQL and Redis</h2>
+<h3>PostgreSQL: durable records</h3>
+<pre>CREATE TABLE accounts (
+  account_id BIGSERIAL PRIMARY KEY,
+  username VARCHAR(64) UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE battle_history (
+  battle_id BIGINT PRIMARY KEY,
+  room_type SMALLINT NOT NULL,
+  started_at TIMESTAMPTZ NOT NULL,
+  finished_at TIMESTAMPTZ,
+  winner_team SMALLINT,
+  result_status SMALLINT NOT NULL
+);
+
+CREATE TABLE battle_players (
+  battle_id BIGINT REFERENCES battle_history(battle_id),
+  player_id BIGINT NOT NULL,
+  team_id SMALLINT NOT NULL,
+  PRIMARY KEY (battle_id, player_id)
+);</pre>
+<p>Use PostgreSQL for accounts, profiles, stats, inventory, battle history, participation and results. Never query SQL in the battle tick.</p>
+<h3>Redis: transient operational state</h3>
+<pre>session:control:{player_id}
+session:battle:{player_id}
+online:{player_id}
+matchmaking:1v1
+matchmaking:2v2
+matchmaking:4v4
+room:{room_id}
+battle:{battle_id}
+gateway:{gateway_id}
+battle_node:{node_id}</pre>
+<p>Use TTL for temporary metadata and atomic operations for reservations/claims. Redis Sentinel is one HA option for a non-sharded deployment; Redis Cluster is a separate sharding architecture. Select persistence/HA based on which state can be reconstructed.</p>
+<h3>Persistence pipeline</h3>
+<pre>Battle worker detects FINISHED
+  → immutable BattleResult event
+  → bounded persistence queue
+  → DB worker transaction
+  → PostgreSQL commit
+  → acknowledge / retry with idempotency key</pre>
+<div class="callout good"><strong>Critical:</strong> a slow SQL query must never stall a 50 ms battle tick. Use battle_id as an idempotency key for result persistence.</div>
+</section>
+
+<section id="coordinator">
+<h2>18. Battle Coordinator and node allocation</h2>
+<p>The coordinator selects a Battle Node based on health and measured capacity. It should consider tick time, queue age and active battles—not only CPU percentage or player count.</p>
+<h3>Node status</h3>
+<pre>struct BattleNodeStatus {
+  uint64_t node_id;
+  std::string private_endpoint;
+  uint32_t active_battles;
+  uint32_t active_players;
+  float cpu_usage;
+  float memory_usage;
+  float avg_tick_ms;
+  float p99_tick_ms;
+  uint64_t command_queue_depth;
+  bool healthy;
+  bool draining;
+};</pre>
+<h3>Allocation flow</h3>
+<pre>New match
+  → get healthy, non-draining nodes
+  → filter nodes with capacity
+  → calculate load score
+  → atomically reserve a battle slot
+  → create battle instance
+  → issue short-lived signed join ticket
+  → tell clients the Battle Node endpoint</pre>
+<p>Example load score:</p>
+<pre>score = w1 * normalized_cpu
+      + w2 * normalized_memory
+      + w3 * worker_tick_load
+      + w4 * network_utilization;</pre>
+<p>Weights are tuning parameters. Give strong importance to p99 tick time, deadline misses and command queue age. Do not move active battles merely because a node is busy; drain the node and let battles finish, or migrate only at a carefully designed ownership-transfer boundary.</p>
+</section>
+
+<section id="deployment">
+<h2>19. Multi-server physical deployment</h2>
+<h3>Logical roles</h3>
+<table><tr><th>Role</th><th>Initial quantity</th><th>Purpose</th></tr>
+<tr><td>Public load balancer</td><td>2 for HA</td><td>Public TCP entry, health checks, DDoS integration.</td></tr>
+<tr><td>Gateway</td><td>4–5 for 30K example</td><td>Control connections and session routing.</td></tr>
+<tr><td>Auth/matchmaking/coordinator</td><td>2 app instances</td><td>Identity, queue and allocation.</td></tr>
+<tr><td>Battle nodes</td><td>2 initially for benchmark; scale from measured capacity</td><td>Simulation and battle sockets.</td></tr>
+<tr><td>PostgreSQL</td><td>Primary + standby</td><td>Durable state.</td></tr>
+<tr><td>Redis</td><td>3-node HA pattern or suitable managed HA</td><td>Session metadata, queues, registry.</td></tr>
+<tr><td>Monitoring</td><td>1 logical stack</td><td>Metrics, dashboards, logs and alerts.</td></tr>
+</table>
+<p>These are logical roles; not every role needs a dedicated physical machine initially. Keep battle CPU isolated from database and monitoring work when practical.</p>
+<h3>Battle node hardware priorities</h3>
+<ul><li>High sustained per-core CPU performance.</li><li>16–32+ physical cores depending on measured battle cost.</li><li>64–128 GB RAM as a starting planning range; measure actual memory per session/battle.</li><li>NVMe for OS/logs; battle state should mostly reside in memory.</li><li>10 GbE preferred for growth; 1 GbE may suffice for a measured initial deployment.</li><li>Ubuntu Server 24.04 LTS or another supported Linux distribution.</li><li>GPU not required for the described simple battle simulation.</li></ul>
+<h3>Linux operations</h3>
+<pre># systemd override example
+[Service]
+LimitNOFILE=200000</pre>
+<p>Review <code>somaxconn</code>, SYN backlog, keepalive, TCP buffers, connection tracking, TLS handshake rate and file descriptor limits. Tune from measurements rather than copying arbitrary sysctl settings.</p>
+<h3>Example port plan</h3>
+<table><tr><th>Port</th><th>Service</th><th>Exposure</th></tr>
+<tr><td>443/TCP</td><td>Control TLS</td><td>Public</td></tr>
+<tr><td>7001/TCP</td><td>Battle TLS</td><td>Public/controlled ingress</td></tr>
+<tr><td>5432/TCP</td><td>PostgreSQL</td><td>Private only</td></tr>
+<tr><td>6379/TCP</td><td>Redis</td><td>Private only</td></tr>
+<tr><td>9090/TCP</td><td>Prometheus</td><td>Monitoring network only</td></tr>
+</table>
+<h3>Battle node draining</h3>
+<ol><li>Mark node DRAINING.</li><li>Stop new battle allocation.</li><li>Allow existing battles to finish.</li><li>Wait for active battle count to reach zero.</li><li>Stop/restart the process.</li></ol>
+</section>
+
+<section id="cpu">
+<h2>20. 56-core / 112-thread CPU and capacity mathematics</h2>
+<div class="grid"><div class="card"><div class="kpi">56</div><strong>Physical cores</strong><p class="muted">Primary planning basis for CPU-heavy simulation.</p></div><div class="card"><div class="kpi">112</div><strong>Logical CPUs</strong><p class="muted">SMT/Hyper-Threading; not double the physical compute.</p></div></div>
+<p>Two logical hardware threads on one physical core share execution resources. SMT can improve utilization when one thread stalls, but it does not double simulation throughput. Measure with SMT enabled and tune affinity only after profiling.</p>
+<h3>Illustrative resource budget</h3>
+<table><tr><th>Workload</th><th>Initial budget</th><th>Notes</th></tr>
+<tr><td>Battle workers</td><td>32 physical cores budgeted</td><td>Main CPU-heavy workload.</td></tr>
+<tr><td>Network IO</td><td>8 IO threads</td><td>Often waiting; not necessarily 8 dedicated busy cores.</td></tr>
+<tr><td>Service pool</td><td>4 threads</td><td>Login, matchmaking, room, coordinator.</td></tr>
+<tr><td>Persistence/background</td><td>4 threads</td><td>DB, logging and background tasks.</td></tr>
+<tr><td>Headroom</td><td>8 cores</td><td>OS, interrupts, bursts and unplanned work.</td></tr>
+</table>
+<p>Benchmark configurations such as 4/24/4/4, 8/32/4/4, 8/40/4/4 and 12/36/4/4 (IO/battle/service/background threads). These are thread counts/resource experiments, not necessarily exclusive CPU pinning. Choose by p99 tick latency and queue depth.</p>
+<h3>Battle count at 10,000 active players</h3>
+<table><tr><th>Mode</th><th>Players/battle</th><th>Battle instances</th><th>Battle updates/s at 20 Hz</th></tr>
+<tr><td>1v1</td><td>2</td><td>5,000</td><td>100,000</td></tr>
+<tr><td>2v2</td><td>4</td><td>2,500</td><td>50,000</td></tr>
+<tr><td>4v4</td><td>8</td><td>1,250</td><td>25,000</td></tr>
+</table>
+<h3>CPU formula</h3>
+<p>Let B = battles, R = ticks/sec/battle, T = CPU milliseconds per battle tick.</p>
+<pre>CPU cores ≈ B × R × T / 1000</pre>
+<p>For 5,000 battles at 20 Hz:</p>
+<table><tr><th>Average CPU per battle tick</th><th>CPU cores required</th></tr>
+<tr><td>0.05 ms</td><td>5</td></tr><tr><td>0.10 ms</td><td>10</td></tr><tr><td>0.20 ms</td><td>20</td></tr><tr><td>0.30 ms</td><td>30</td></tr><tr><td>0.40 ms</td><td>40</td></tr><tr><td>0.50 ms</td><td>50</td></tr><tr><td>1.00 ms</td><td>100</td></tr></table>
+<p>With 32 battle cores budgeted, 5,000 battles require average tick cost around 0.32 ms or less before other battle-worker overhead and scheduling headroom. Actual p99 cost matters as much as average.</p>
+<h3>Idealized battle ceilings for 32 battle cores</h3>
+<table><tr><th>Tick cost</th><th>Max battles</th><th>1v1 players</th><th>2v2 players</th><th>4v4 players</th></tr>
+<tr><td>0.10 ms</td><td>16,000</td><td>32,000</td><td>64,000</td><td>128,000</td></tr>
+<tr><td>0.25 ms</td><td>6,400</td><td>12,800</td><td>25,600</td><td>51,200</td></tr>
+<tr><td>0.50 ms</td><td>3,200</td><td>6,400</td><td>12,800</td><td>25,600</td></tr>
+<tr><td>1.00 ms</td><td>1,600</td><td>3,200</td><td>6,400</td><td>12,800</td></tr>
+</table>
+<p class="muted">These are CPU-only mathematical ceilings assuming uniform tick cost, perfect distribution and no IO/service overhead. They are not tested capacities or production promises. 4v4 generally costs more per battle than 1v1, so benchmark each mode separately.</p>
+<h3>Practical interpretation</h3>
+<table><tr><th>Concurrent active players</th><th>Assessment for one 56-core server</th></tr>
+<tr><td>1,000</td><td>Good initial functional target.</td></tr><tr><td>2,500</td><td>Reasonable next benchmark milestone.</td></tr><tr><td>5,000</td><td>Realistic target to validate with real game logic.</td></tr><tr><td>10,000</td><td>Potentially achievable for very simple simulation, but prove under mixed rooms and TLS traffic.</td></tr><tr><td>20,000+</td><td>Do not assume; likely needs multiple battle nodes depending on tick cost.</td></tr></table>
+</section>
+
+<section id="thirtyk">
+<h2>21. 30,000-client architecture and sizing</h2>
+<p>Separate <strong>online clients</strong> from <strong>active battle players</strong>. A lobby-only player consumes a socket and session memory but little battle simulation CPU. An active battle player consumes network bandwidth and simulation resources.</p>
+<h3>Example user distribution</h3>
+<table><tr><th>State</th><th>Players</th><th>Main server load</th></tr>
+<tr><td>Logged in idle</td><td>10,000</td><td>Connection/session management.</td></tr>
+<tr><td>Lobby</td><td>5,000</td><td>Control messages and room updates.</td></tr>
+<tr><td>Matchmaking</td><td>3,000</td><td>Queue and matching logic.</td></tr>
+<tr><td>Active battles</td><td>12,000</td><td>Network plus game simulation.</td></tr>
+</table>
+<p>This is an example distribution only. Your real active-battle percentage determines battle-node capacity.</p>
+<h3>Recommended cluster concept</h3>
+<div class="diagram"><svg viewBox="0 0 1000 700" role="img" aria-label="30K distributed game architecture">
+<rect class="bx" x="350" y="15" width="300" height="55" rx="10"/><text class="tx" x="500" y="48" text-anchor="middle">30,000 Unity clients</text>
+<path class="arr" d="M500 70 V100"/><rect class="gy" x="340" y="100" width="320" height="55" rx="10"/><text class="tx" x="500" y="134" text-anchor="middle">HA Load Balancer pair</text>
+<path class="arr" d="M500 155 V185 H250 V210"/><path class="arr" d="M500 185 H750 V210"/>
+<rect class="bx" x="60" y="210" width="380" height="72" rx="10"/><text class="tx" x="250" y="239" text-anchor="middle">Gateway cluster</text><text class="sub" x="250" y="261" text-anchor="middle">4–5+ nodes; N+1 sized</text>
+<rect class="gr" x="560" y="210" width="380" height="72" rx="10"/><text class="tx" x="750" y="239" text-anchor="middle">Battle Node cluster</text><text class="sub" x="750" y="261" text-anchor="middle">quantity from measured tick cost</text>
+<path class="arr" d="M250 282 V330 H500"/><path class="arr" d="M750 282 V330 H500"/>
+<rect class="gy" x="350" y="330" width="300" height="65" rx="10"/><text class="tx" x="500" y="358" text-anchor="middle">Auth / Matchmaking / Coordinator</text><text class="sub" x="500" y="379" text-anchor="middle">replicated control services</text>
+<path class="arr" d="M500 395 V445 H250 V475"/><path class="arr" d="M500 445 H750 V475"/>
+<rect class="gy" x="70" y="475" width="360" height="72" rx="10"/><text class="tx" x="250" y="505" text-anchor="middle">Redis HA / partitioned registry</text><text class="sub" x="250" y="527" text-anchor="middle">sessions / queues / node directory</text>
+<rect class="gy" x="570" y="475" width="360" height="72" rx="10"/><text class="tx" x="750" y="505" text-anchor="middle">PostgreSQL HA</text><text class="sub" x="750" y="527" text-anchor="middle">accounts / stats / battle results</text>
+<text class="sub" x="500" y="625" text-anchor="middle">Scale Gateways and Battle Nodes independently.</text>
+</svg></div>
+<h3>30K control Gateway sizing example</h3>
+<p>Assume each Gateway is benchmarked for a safe 7,500 control connections.</p>
+<table><tr><th>Gateway count</th><th>Safe capacity each</th><th>Total</th><th>After one failure</th></tr>
+<tr><td>4</td><td>7,500</td><td>30,000</td><td>22,500 — insufficient</td></tr>
+<tr><td>4</td><td>10,000</td><td>40,000</td><td>30,000 — no spare headroom</td></tr>
+<tr><td>5</td><td>7,500</td><td>37,500</td><td>30,000 — exactly N+1</td></tr>
+<tr><td>5</td><td>9,000</td><td>45,000</td><td>36,000 — extra headroom</td></tr>
+</table>
+<div class="callout good"><strong>Illustrative recommendation:</strong> five Gateways benchmarked at 7,500–9,000 safe control sessions each provides a better N+1 design than four nodes sized exactly to 30,000 total. Add reconnect-storm headroom and do not rely on average load alone.</div>
+<h3>How many battle nodes for 30,000 active players?</h3>
+<p>At 30,000 active players, battle counts are:</p>
+<table><tr><th>Mode</th><th>Players/battle</th><th>Battle count</th></tr><tr><td>1v1</td><td>2</td><td>15,000</td></tr><tr><td>2v2</td><td>4</td><td>7,500</td></tr><tr><td>4v4</td><td>8</td><td>3,750</td></tr></table>
+<p>Assume 56-core battle node, 32 physical cores budgeted for simulation, and plan at 65% of that budget for sustained battle work: 20.8 effective battle cores per node. This is a conservative illustrative planning factor, not a benchmark.</p>
+<table><tr><th>CPU per battle tick</th><th>1v1 (15K battles)</th><th>2v2 (7.5K)</th><th>4v4 (3.75K)</th></tr>
+<tr><td>0.2 ms</td><td>3 nodes</td><td>2 nodes</td><td>1 node</td></tr>
+<tr><td>0.5 ms</td><td>8 nodes</td><td>4 nodes</td><td>2 nodes</td></tr>
+<tr><td>1.0 ms</td><td>15 nodes</td><td>8 nodes</td><td>4 nodes</td></tr>
+</table>
+<p>Formula: <code>nodes = ceil(total battle CPU cores / 20.8)</code>. The table assumes identical tick cost across modes; real 4v4 ticks usually cost more than 1v1. Benchmark the actual game.</p>
+<h3>Admission control</h3>
+<table><tr><th>Node condition</th><th>Coordinator action</th></tr>
+<tr><td>Healthy; low tick p99; queues short</td><td>Accept new battles.</td></tr>
+<tr><td>CPU/tick load rising</td><td>Reduce allocation rate.</td></tr>
+<tr><td>Tick deadline violations or queue age high</td><td>Stop new allocations immediately.</td></tr>
+<tr><td>Draining/unhealthy</td><td>Remove from placement pool.</td></tr>
+</table>
+<p>Do not move active battles casually. Stop allocating to a hot node, let matches finish, or migrate only with an explicit state-transfer/ownership protocol.</p>
+<h3>100K / 1M future scale</h3>
+<ul><li>100K: more Gateway and Battle Nodes, partition matchmaking, regional clusters, automated node provisioning.</li><li>300K: shard session registry and control services; partition data by region/player ID.</li><li>1M: multi-region routing, regional gateways and battle clusters, regional matchmaking and deliberate data replication/consistency design.</li></ul>
+<p>These are conceptual scaling stages, not guaranteed machine counts.</p>
+</section>
+
+<section id="bandwidth">
+<h2>22. Bandwidth and packet-rate estimates</h2>
+<h3>30,000-client example</h3>
+<p>Assume 32-byte input payload at 20 messages/sec and 200-byte snapshot payload at 10 messages/sec per player.</p>
+<pre>Inbound:
+30,000 × 32 bytes × 20/s
+= 19.2 MB/s ≈ 153.6 Mbps
+
+Outbound:
+30,000 × 200 bytes × 10/s
+= 60 MB/s ≈ 480 Mbps
+
+Total application payload:
+≈ 633.6 Mbps</pre>
+<div class="grid"><div class="card"><div class="kpi">153.6 Mbps</div><strong>Inbound payload</strong></div><div class="card"><div class="kpi">480 Mbps</div><strong>Outbound payload</strong></div></div>
+<p>This excludes TCP/IP/TLS framing, acknowledgements, retransmissions, heartbeats, events, larger snapshots and bursts. Provision 2–3× measured peak application traffic as an initial headroom estimate, then size from real wire traffic.</p>
+<h3>Message rates</h3>
+<ul><li>Inbound: 30,000 × 20 = 600,000 application input messages/sec.</li><li>Outbound: 30,000 × 10 = 300,000 application snapshot messages/sec.</li></ul>
+<p>Packet rate can become important even when Mbps appears moderate. Avoid one tiny write for every field/update. Batch/coalesce messages where appropriate, use async writes, keep state compact and avoid sending unchanged entity state. Do not let slow 3G clients accumulate unlimited output queues.</p>
+<h3>Connection count</h3>
+<p>With one control and one battle socket per player, 30,000 players can mean around 60,000 client-side TCP/TLS sockets cluster-wide. Control sockets are on Gateways; battle sockets are on Battle Nodes. Do not count battle sockets as Gateway sockets when clients connect directly to Battle Nodes.</p>
+</section>
+
+<section id="security">
+<h2>23. Security and anti-cheat</h2>
+<table><tr><th>Area</th><th>Recommendation</th></tr>
+<tr><td>Transport</td><td>TLS 1.3 preferred; TLS 1.2 only for compatibility.</td></tr>
+<tr><td>Passwords</td><td>Argon2id, unique salt, never plaintext.</td></tr>
+<tr><td>Sessions</td><td>High-entropy opaque tokens, expiry, revocation and rotation.</td></tr>
+<tr><td>Battle join</td><td>Short-lived signed ticket bound to player and battle.</td></tr>
+<tr><td>Internal services</td><td>Private network, mTLS, authorization and audit.</td></tr>
+<tr><td>Packet validation</td><td>Frame limits, schema/type/version checks, rate limits.</td></tr>
+<tr><td>Replay/stale input</td><td>Sequence numbers, command IDs and generation checks.</td></tr>
+<tr><td>Anti-cheat</td><td>Server-authoritative position, movement speed, HP, damage, cooldown and result.</td></tr>
+<tr><td>Data services</td><td>Not publicly exposed; firewall and least privilege.</td></tr>
+</table>
+<p>Client says “move right”, “attack target 123”, “use skill 2”. Server validates and decides the outcome. The client never declares its authoritative HP, damage, position or victory.</p>
+</section>
+
+<section id="monitoring">
+<h2>24. Monitoring and operations</h2>
+<p>Use Prometheus for metrics and Grafana for dashboards. Add structured logs with player/session/battle/node correlation IDs. Keep metric label cardinality bounded; use IDs in logs/traces rather than labels for every player.</p>
+<div class="grid">
+<figure><img src="https://miro.medium.com/v2/resize%3Afit%3A1400/1%2AFunCffnfZUf6GvSwA8LNlQ.png" alt="Grafana server monitoring dashboard showing CPU, memory, swap, disk and network panels" loading="lazy"><figcaption>Example Grafana server monitoring dashboard. Source: <a href="https://medium.com/%40unosega/implementing-centralized-monitoring-and-alerting-for-multiple-servers-using-prometheus-grafana-21bf5a2343ea" target="_blank" rel="noopener">Juwono — Prometheus + Grafana monitoring</a>.</figcaption></figure>
+<figure><img src="https://amrohendawi.github.io/assets/images/ebpf-realtime-network-monitoring/grafana.png" alt="Grafana real-time CPU utilization and latency monitoring dashboard" loading="lazy"><figcaption>Example real-time CPU and latency dashboard. Source: <a href="https://amrohendawi.github.io/posts/eBPF-realtime-network-monitoring/" target="_blank" rel="noopener">Amro Hendawi — eBPF real-time network monitoring</a>.</figcaption></figure>
+</div>
+<figure><img src="https://www.ispsystem.com/docs/storage/214106292/image-2024-3-2018-51-32.png" alt="Grafana server monitoring dashboard with CPU, RAM and network charts" loading="lazy"><figcaption>Example server monitoring dashboard. Source: <a href="https://www.ispsystem.com/docs/dcimanager-admin/modules/server-monitoring-using-the-os-agent-module" target="_blank" rel="noopener">ISPsystem — Server monitoring</a>.</figcaption></figure>
+<h3>Dashboards</h3>
+<table><tr><th>Dashboard</th><th>Metrics</th></tr>
+<tr><td>Network</td><td>Connections, TLS handshake/failures, bytes/s, packets/s, RTT, heartbeat timeouts, reconnects, send queue bytes.</td></tr>
+<tr><td>Battle</td><td>Active battles by mode, players/node, tick p50/p95/p99, overruns, command queue depth/age, aborts.</td></tr>
+<tr><td>Gateway</td><td>Sessions/Gateway, local map size, registry lease errors, internal RPC latency, reconnect rate, file descriptors.</td></tr>
+<tr><td>CPU/memory</td><td>Per-thread CPU, RSS, memory per session/battle, allocations, context switches.</td></tr>
+<tr><td>Data</td><td>PostgreSQL latency/pool use, Redis latency/failover, persistence queue age.</td></tr>
+</table>
+<h3>Alert examples</h3>
+<ul><li>Battle tick p99 exceeds deadline budget.</li><li>Command queue age grows continuously.</li><li>Gateway session count approaches safe maximum.</li><li>Session lease renewals fail.</li><li>TLS handshake failures spike.</li><li>Reconnect success drops or reconnect storm begins.</li><li>Database persistence queue oldest event age increases.</li><li>One Gateway failure would exceed surviving N+1 capacity.</li></ul>
+</section>
+
+<section id="testing">
+<h2>25. Stress tests and benchmark plan</h2>
+<h3>Load progression</h3>
+<table><tr><th>Stage</th><th>Virtual clients</th><th>Goal</th></tr>
+<tr><td>1</td><td>100</td><td>Protocol and functional correctness.</td></tr><tr><td>2</td><td>500</td><td>Concurrency and race detection.</td></tr><tr><td>3</td><td>1,000</td><td>Baseline CPU, memory and latency.</td></tr><tr><td>4</td><td>2,500</td><td>Worker distribution and TLS throughput.</td></tr><tr><td>5</td><td>5,000</td><td>First large-scale target.</td></tr><tr><td>6</td><td>10,000</td><td>Initial full target.</td></tr><tr><td>7</td><td>30,000</td><td>Distributed scale and failover target.</td></tr></table>
+<h3>3G impairment profiles</h3>
+<table><tr><th>Profile</th><th>RTT</th><th>Packet loss</th><th>Condition</th></tr>
+<tr><td>Good mobile</td><td>80 ms</td><td>0.1%</td><td>Stable</td></tr><tr><td>Average mobile</td><td>150 ms</td><td>1%</td><td>Moderate jitter</td></tr><tr><td>Poor mobile</td><td>250 ms</td><td>3%</td><td>High jitter</td></tr><tr><td>Very poor mobile</td><td>400 ms</td><td>5%</td><td>Severe delay/loss</td></tr><tr><td>Temporary outage</td><td>Variable</td><td>100% temporarily</td><td>Reconnect test</td></tr></table>
+<p>These are synthetic test profiles, not universal 3G definitions. Use Linux <code>tc netem</code> for delay, jitter and loss. Use a dedicated C# bot client rather than 30,000 graphical Unity instances.</p>
+<h3>Failure and reconnect tests</h3>
+<ul><li>100 players disconnect simultaneously.</li><li>1,000 players reconnect simultaneously.</li><li>One Gateway crashes while holding thousands of sessions.</li><li>One Battle Node crashes during active matches.</li><li>Redis failover while sessions are active.</li><li>Database slow response and temporary outage.</li><li>Client sends malformed/oversized packets or floods inputs.</li><li>Long-duration battle and memory-leak test.</li></ul>
+<h3>Measure</h3>
+<table><tr><th>Metric</th><th>Why</th></tr>
+<tr><td>Battle tick CPU p50/p95/p99</td><td>Simulation capacity.</td></tr><tr><td>Tick deadline misses</td><td>Real-time correctness.</td></tr><tr><td>Queue age/depth</td><td>Overload detection.</td></tr><tr><td>Receive-to-apply latency</td><td>Server command delay.</td></tr><tr><td>Snapshot queue/send delay</td><td>Slow-client/TCP backlog.</td></tr><tr><td>Memory per session/battle</td><td>Connection capacity.</td></tr><tr><td>TLS handshake rate</td><td>Reconnect burst capacity.</td></tr><tr><td>Reconnect success/time</td><td>Mobile resilience.</td></tr></table>
+<h3>Benchmark stages separately</h3>
+<ol><li>Microbenchmark <code>BattleInstance::UpdateFixed</code> for each room mode and entity count.</li><li>Benchmark Protobuf encode/decode and allocations.</li><li>Benchmark TLS handshake bursts and steady encrypted throughput separately.</li><li>Benchmark 1K–30K persistent sockets.</li><li>Run combined battle + network + reconnect + persistence tests.</li></ol>
+</section>
+
+<section id="roadmap">
+<h2>26. Development roadmap</h2>
+<ol>
+<li><strong>Network foundation:</strong> C++ TCP server, TLS, framing, Protobuf, Unity client and heartbeat.</li>
+<li><strong>Authentication/session:</strong> login, Argon2id, tokens, duplicate login and reconnect credentials.</li>
+<li><strong>Gateway registry:</strong> local connection map, Redis registry, generation, conditional cleanup, internal SendToPlayer.</li>
+<li><strong>Lobby/room:</strong> create/join/leave, ready status, 1v1/2v2/4v4.</li>
+<li><strong>Matchmaking/coordinator:</strong> queues, team allocation, node health, reservations and join tickets.</li>
+<li><strong>Battle engine:</strong> standalone BattleInstance, worker pool, fixed-step scheduler, movement, combat and results.</li>
+<li><strong>Unity battle client:</strong> prediction, reconciliation, interpolation and snapshots.</li>
+<li><strong>Resilience:</strong> reconnect, stale input rejection, node drain and failure/abort policy.</li>
+<li><strong>Distributed deployment:</strong> multiple Gateways and Battle Nodes, Redis/PostgreSQL HA.</li>
+<li><strong>Scale/security:</strong> stress test, TLS hardening, profiling, observability and production release.</li>
+</ol>
+<div class="callout good"><strong>Build a vertical slice first:</strong> two Unity clients log in, create/join a room, play a 1v1 battle, disconnect/reconnect through a different Gateway, receive the result, and prove the old session generation is rejected. Then add 2v2/4v4, multi-node routing and load tests.</div>
+</section>
+
+<section id="source-tree">
+<h2>27. Project directory structure</h2>
+<h3>C++ server</h3>
+<pre>GameServer/
+  CMakeLists.txt
+  config/
+    server.json
+    network.json
+    battle.json
+  src/
+    main.cpp
+    network/
+      TcpTlsServer.cpp
+      Session.cpp
+      PacketFramer.cpp
+      WriteQueue.cpp
+    gateway/
+      Gateway.cpp
+      GatewaySessionManager.cpp
+      GatewayRouter.cpp
+      SessionRegistryClient.cpp
+    auth/
+      AuthenticationManager.cpp
+      SessionTokenManager.cpp
+    lobby/
+      LobbyManager.cpp
+      RoomManager.cpp
+    matchmaking/
+      MatchmakingManager.cpp
+      TeamAllocator.cpp
+    coordinator/
+      BattleCoordinator.cpp
+      NodeRegistry.cpp
+    battle/
+      BattleInstance.cpp
+      BattleManager.cpp
+      BattleScheduler.cpp
+      BattleWorker.cpp
+      MovementSystem.cpp
+      CombatSystem.cpp
+      SkillSystem.cpp
+      ResultSystem.cpp
+    threading/
+      WorkerPool.cpp
+      BoundedQueue.cpp
+      TimerWheel.cpp
+    persistence/
+      PostgreSQLRepository.cpp
+      RedisRepository.cpp
+      ResultWriter.cpp
+    monitoring/
+      Metrics.cpp
+      Logger.cpp
+  proto/
+    login.proto
+    lobby.proto
+    matchmaking.proto
+    battle.proto
+    gateway_internal.proto
+  tests/
+    unit/
+    integration/
+    stress/
+    benchmarks/</pre>
+<h3>Unity client</h3>
+<pre>UnityGame/Assets/Scripts/
+  Network/
+    TcpTlsClient.cs
+    PacketFramer.cs
+    NetworkMessageProcessor.cs
+    ReconnectManager.cs
+  Authentication/
+    LoginManager.cs
+    SessionManager.cs
+  Lobby/
+    LobbyManager.cs
+    RoomManager.cs
+  Matchmaking/
+    MatchmakingManager.cs
+  Battle/
+    BattleManager.cs
+    BattleInputController.cs
+    ClientPrediction.cs
+    SnapshotInterpolator.cs
+  UI/
+    LoginUI.cs
+    LobbyUI.cs
+    RoomUI.cs
+    BattleUI.cs
+  Protocol/Generated/
+    login.pb.cs
+    lobby.pb.cs
+    battle.pb.cs
+    gateway_internal.pb.cs</pre>
+<h3>Build and test tooling</h3>
+<ul><li>CMake and reproducible compiler/toolchain.</li><li>GoogleTest for unit/integration tests.</li><li>Google Benchmark for microbenchmarks.</li><li>AddressSanitizer, UndefinedBehaviorSanitizer and ThreadSanitizer in test builds where supported.</li><li>Clang-Tidy and compiler warnings.</li><li>systemd services and deployment configuration.</li><li>Prometheus exporters and Grafana dashboards.</li></ul>
+</section>
+
+<section id="references">
+<h2>28. Images and reference URLs</h2>
+<p>The images below are external illustrative references, not screenshots of the proposed server. They are hot-linked from their source websites; internet access is required to display them.</p>
+<div class="grid">
+<figure><img src="https://www.haproxy.com/assets/posts/haproxy-reverse-proxy-diagram.png" alt="HAProxy reverse proxy and load balancer architecture diagram" loading="lazy"><figcaption><strong>Load balancer / reverse proxy.</strong> Source: <a href="https://www.haproxy.com/glossary/what-is-a-reverse-proxy" target="_blank" rel="noopener">HAProxy — What is a reverse proxy?</a>.</figcaption></figure>
+<figure><img src="https://cdn.llfc.club/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20230604151126.png" alt="Asio IO service pool multithreading diagram" loading="lazy"><figcaption><strong>Asio IO thread pool model.</strong> Source: <a href="https://www.limerence2017.com/2023/06/04/asio19/" target="_blank" rel="noopener">Limerence — Asio IOServicePool</a>.</figcaption></figure>
+<figure><img src="https://habrastorage.org/storage3/091/141/0ae/0911410aea0dac0986814fb88bf67ae0.png" alt="Synchronous and asynchronous Boost.Asio I/O workflow diagram" loading="lazy"><figcaption><strong>Async IO workflow.</strong> Source: <a href="https://sudonull.com/post/121250-BoostAsio-C-Network-Programming-Chapter-5-Synchronous-vs-Asynchronous" target="_blank" rel="noopener">Boost.Asio synchronous vs asynchronous article</a>.</figcaption></figure>
+<figure><img src="https://miro.medium.com/v2/resize%3Afit%3A1400/1%2AFunCffnfZUf6GvSwA8LNlQ.png" alt="Grafana dashboard with CPU memory and network monitoring" loading="lazy"><figcaption><strong>Server metrics dashboard.</strong> Source: <a href="https://medium.com/%40unosega/implementing-centralized-monitoring-and-alerting-for-multiple-servers-using-prometheus-grafana-21bf5a2343ea" target="_blank" rel="noopener">Prometheus + Grafana multi-server monitoring</a>.</figcaption></figure>
+<figure><img src="https://amrohendawi.github.io/assets/images/ebpf-realtime-network-monitoring/grafana.png" alt="Grafana CPU utilization and network latency dashboard" loading="lazy"><figcaption><strong>CPU and latency monitoring.</strong> Source: <a href="https://amrohendawi.github.io/posts/eBPF-realtime-network-monitoring/" target="_blank" rel="noopener">eBPF real-time network monitoring</a>.</figcaption></figure>
+<figure><img src="https://www.ispsystem.com/docs/storage/214106292/image-2024-3-2018-51-32.png" alt="Grafana server monitoring dashboard with CPU and RAM panels" loading="lazy"><figcaption><strong>Server monitoring example.</strong> Source: <a href="https://www.ispsystem.com/docs/dcimanager-admin/modules/server-monitoring-using-the-os-agent-module" target="_blank" rel="noopener">ISPsystem server monitoring</a>.</figcaption></figure>
+</div>
+<h3>Official technical documentation</h3>
+<ol>
+<li><a href="https://www.haproxy.com/documentation/haproxy-configuration-tutorials/proxying-essentials/configuration-basics/backends/" target="_blank" rel="noopener">HAProxy backends and load-balancing algorithms</a> — includes leastconn and long-lived connection guidance.</li>
+<li><a href="https://www.haproxy.org/" target="_blank" rel="noopener">HAProxy project</a>.</li>
+<li><a href="https://www.boost.org/doc/libs/latest/doc/html/boost_asio/overview/basics.html" target="_blank" rel="noopener">Boost.Asio basic anatomy</a>.</li>
+<li><a href="https://www.boost.org/doc/libs/latest/doc/html/boost_asio/overview/core/strands.html" target="_blank" rel="noopener">Boost.Asio strands</a>.</li>
+<li><a href="https://www.boost.org/doc/libs/1_92_0/doc/html/boost_asio/overview/core/configuration.html" target="_blank" rel="noopener">Boost.Asio runtime configuration and concurrency hints</a>.</li>
+<li><a href="https://man7.org/linux/man-pages/man7/epoll.7.html" target="_blank" rel="noopener">Linux epoll(7)</a>.</li>
+<li><a href="https://redis.io/docs/latest/develop/data-types/hashes/" target="_blank" rel="noopener">Redis hashes</a>.</li>
+<li><a href="https://redis.io/docs/latest/commands/expire/" target="_blank" rel="noopener">Redis EXPIRE</a>.</li>
+<li><a href="https://redis.io/docs/latest/develop/programmability/eval-intro/" target="_blank" rel="noopener">Redis Lua scripting</a>.</li>
+<li><a href="https://grpc.io/docs/what-is-grpc/core-concepts/" target="_blank" rel="noopener">gRPC core concepts</a>.</li>
+<li><a href="https://grpc.io/docs/guides/performance/" target="_blank" rel="noopener">gRPC performance best practices</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/aspnet/core/grpc/performance?view=aspnetcore-11.0" target="_blank" rel="noopener">Microsoft gRPC performance and load-balancing notes</a>.</li>
+<li><a href="https://prometheus.io/docs/introduction/overview/" target="_blank" rel="noopener">Prometheus overview</a>.</li>
+<li><a href="https://grafana.com/docs/grafana/latest/introduction/" target="_blank" rel="noopener">Grafana documentation</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslstream" target="_blank" rel="noopener">.NET SslStream</a>.</li>
+<li><a href="https://protobuf.dev/getting-started/cpptutorial/" target="_blank" rel="noopener">Protocol Buffers C++ tutorial</a>.</li>
+</ol>
+<p class="muted">Image URLs may change or hot-linking may be blocked by publishers. Each image has a source-page link. Technical references should be checked against the exact library/server version used in the implementation.</p>
+</section>
+
+<section id="final">
+<h2>29. Final architecture decisions</h2>
+<div class="callout good"><strong>Recommended production direction:</strong> event-driven Boost.Asio networking, 8 initial IO threads per 56-core node, session strands, bounded queues, 32 initial battle workers, separate service/persistence executors, server-authoritative BattleInstance, Gateway session registry with generation fencing, and Battle Nodes directly serving battle clients.</div>
+<table><tr><th>Area</th><th>Decision</th></tr>
+<tr><td>Server/client</td><td>C++20/23 / Unity C#.</td></tr>
+<tr><td>Transport</td><td>TCP + TLS; separate control and battle connections.</td></tr>
+<tr><td>Network</td><td>Boost.Asio asynchronous IO; Linux epoll backend.</td></tr>
+<tr><td>Session concurrency</td><td>Per-session strand; Gateway owns actual socket.</td></tr>
+<tr><td>Gateway discovery</td><td>Redis-backed session registry; internal RPC to owning Gateway.</td></tr>
+<tr><td>Session safety</td><td>Atomic claim, generation fencing, conditional lease renewal/deletion.</td></tr>
+<tr><td>Battle processing</td><td>Single-owner battle worker pool; 20 Hz starting simulation.</td></tr>
+<tr><td>Data</td><td>PostgreSQL durable; Redis transient.</td></tr>
+<tr><td>30K scaling</td><td>Independent Gateway and Battle Node scaling; N+1 capacity.</td></tr>
+<tr><td>Monitoring</td><td>Prometheus + Grafana + structured logs.</td></tr>
+</table>
+<p class="lead">The first proof-of-concept should contain two Gateways, one Redis registry, one internal routing service, one Battle Node with a small worker pool, and two Unity clients. Prove login, message-to-player routing, reconnect through a different Gateway, generation fencing, and one complete battle before scaling to 30,000 clients.</p>
+</section>
+</main>
+</div>
+<footer><p>Prepared as a consolidated engineering design guide. Capacity figures are calculations based on explicit assumptions, not measured results on the user's hardware. External images remain the property of their respective publishers.</p></footer>
+</body></html>

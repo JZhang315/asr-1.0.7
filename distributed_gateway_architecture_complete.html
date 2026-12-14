@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed Gateway Architecture — C++ / Unity Game Server</title>
+<style>
+:root{--bg:#f4f7fb;--paper:#fff;--ink:#182338;--muted:#5e6b80;--line:#dce4ef;--blue:#2458b8;--bluebg:#edf3ff;--green:#16784b;--greenbg:#eaf7ef;--orange:#985510;--orangebg:#fff4e6;--red:#a22d37;--redbg:#fff0f1;--code:#111b2b;--shadow:0 8px 25px rgba(23,42,77,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:var(--blue);overflow-wrap:anywhere}a:hover{text-decoration:none}
+header{background:linear-gradient(135deg,#102746,#1f508b 60%,#247a83);color:white;padding:52px 24px}
+.hero{max-width:1200px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;font-weight:700;opacity:.8}
+h1{font-size:clamp(2rem,4vw,3.2rem);line-height:1.12;max-width:980px;margin:12px 0}
+header p{max-width:900px;color:#e2edfb;font-size:1.08rem}.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.pills span{border:1px solid #ffffff55;border-radius:999px;padding:5px 11px;font-size:.83rem}
+.layout{max-width:1240px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:265px minmax(0,1fr);gap:24px}
+nav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+nav h2{font-size:1rem;margin:0 0 10px}nav a{display:block;text-decoration:none;color:#34425a;padding:4px 0;font-size:.87rem}nav a:hover{color:var(--blue)}
+main{min-width:0}section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:28px;margin-bottom:22px;box-shadow:var(--shadow)}
+h2{font-size:1.65rem;line-height:1.25;margin:0 0 15px}h3{font-size:1.18rem;margin:25px 0 8px}h4{font-size:1rem;margin:18px 0 6px}
+p{margin:10px 0}.lead{font-size:1.08rem;color:#34435b}.muted,.caption{font-size:.87rem;color:var(--muted)}
+.callout{padding:14px 17px;border-left:4px solid var(--blue);background:var(--bluebg);border-radius:8px;margin:16px 0}.good{border-left-color:var(--green);background:var(--greenbg)}.warn{border-left-color:#c17a22;background:var(--orangebg)}.danger{border-left-color:var(--red);background:var(--redbg)}
+.badge{display:inline-block;border-radius:999px;padding:3px 9px;font-size:.76rem;font-weight:700;background:#eaf0f7;color:#31415c}.badge.green{background:#e4f5eb;color:#12663e}.badge.orange{background:#fff0d8;color:#88500e}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}.card h3,.card h4{margin-top:0}
+.kpi{font-size:2rem;font-weight:800;line-height:1.1;color:var(--blue)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.91rem}th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}th{background:#eff3f9}
+pre{background:var(--code);color:#e8eef8;padding:17px;border-radius:11px;overflow:auto;font: .85rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}p code,li code,td code{background:#edf1f7;padding:2px 5px;border-radius:4px;color:#26364e}
+figure{margin:18px 0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#f5f7fa}figcaption{font-size:.83rem;color:var(--muted);margin-top:7px}
+.diagram{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fbfcff;padding:12px;margin:18px 0}.diagram svg{display:block;width:100%;height:auto;min-width:650px}
+.bx{fill:#edf3ff;stroke:#7f9ed6;stroke-width:1.5}.gr{fill:#eaf7ef;stroke:#67aa83;stroke-width:1.5}.or{fill:#fff3e4;stroke:#d5a05d;stroke-width:1.5}.gy{fill:#f0f3f8;stroke:#9aa8b9;stroke-width:1.5}
+.tx{font:600 14px Inter,Arial,sans-serif;fill:#1b2b45}.sub{font:12px Inter,Arial,sans-serif;fill:#58677d}.arr{stroke:#63748d;stroke-width:2;fill:none;marker-end:url(#ar)}
+ol,ul{padding-left:24px}li{margin:5px 0}.tocnote{font-size:.8rem;color:var(--muted)}
+footer{max-width:1240px;margin:0 auto 48px;padding:0 18px;color:var(--muted);font-size:.85rem}
+@media(max-width:920px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){section{padding:19px}.grid,.grid3{grid-template-columns:1fr}header{padding:36px 20px}}
+@media print{body{background:white}.layout{display:block;margin:0;max-width:none}nav{display:none}section{box-shadow:none;break-inside:avoid}header{print-color-adjust:exact;background:#173e70!important}a{color:#173e70}}
+</style>
+</head>
+<body>
+<header><div class="hero">
+<div class="eyebrow">Production engineering guide · Gateway/session routing</div>
+<h1>Distributed Gateway Architecture for a C++ / Unity Multiplayer Game</h1>
+<p>How to locate an already-connected player when many Gateway Servers exist; how to route messages to the owning Gateway; how to recover from reconnects and Gateway failures; and how to scale the design to 30,000+ concurrent players.</p>
+<div class="pills"><span>C++20/23</span><span>Unity / C#</span><span>TCP + TLS</span><span>Boost.Asio</span><span>Redis session registry</span><span>30,000-client target</span></div>
+</div></header>
+<div class="layout">
+<nav>
+<h2>Contents</h2>
+<a href="#executive">1. Executive answer</a>
+<a href="#concepts">2. The two different routing problems</a>
+<a href="#overview">3. Full distributed architecture</a>
+<a href="#new-connection">4. New connection: load balancer</a>
+<a href="#existing">5. Existing connection: session registry</a>
+<a href="#local">6. Gateway local connection table</a>
+<a href="#routing">7. Routing messages to the right Gateway</a>
+<a href="#redis">8. Redis data model and operations</a>
+<a href="#claim">9. Atomic session claim and generation</a>
+<a href="#reconnect">10. Reconnection and duplicate login</a>
+<a href="#failure">11. Gateway crash and failover</a>
+<a href="#battle-routing">12. Separate battle routing</a>
+<a href="#capacity">13. Gateway capacity and N+1 sizing</a>
+<a href="#network">14. Internal communication and network design</a>
+<a href="#implementation">15. C++ implementation structure</a>
+<a href="#sequence">16. End-to-end sequence examples</a>
+<a href="#security">17. Security and correctness</a>
+<a href="#operations">18. Operations and monitoring</a>
+<a href="#alternatives">19. Alternatives and trade-offs</a>
+<a href="#checklist">20. Production checklist</a>
+<a href="#references">21. Images and reference URLs</a>
+</nav>
+<main>
+
+<section id="executive">
+<h2>1. Executive answer</h2>
+<p class="lead">Use a load balancer to choose a Gateway for each <strong>new TCP connection</strong>, and use a distributed session registry to discover which Gateway owns an <strong>already-established connection</strong>.</p>
+<div class="callout good"><strong>The core rule:</strong> The Gateway process that accepted a TCP connection owns that socket. Redis stores routing metadata, not the socket itself. Other services locate the owner and send it an internal message; the owning Gateway writes to its local socket.</div>
+<div class="grid">
+<div class="card"><div class="kpi">1</div><strong>Socket owner</strong><p class="muted">One Gateway process owns each live TCP/TLS connection.</p></div>
+<div class="card"><div class="kpi">1</div><strong>Registry record</strong><p class="muted">Player ID maps to Gateway ID, connection ID and session generation.</p></div>
+<div class="card"><div class="kpi">N</div><strong>Gateway nodes</strong><p class="muted">New connections are distributed across healthy nodes.</p></div>
+<div class="card"><div class="kpi">0</div><strong>Redis lookups per gameplay packet</strong><p class="muted">Packets arrive on the already-owned socket; no registry lookup is needed for each packet.</p></div>
+</div>
+<p>This report assumes a control connection to a Gateway and a separate battle connection directly to a Battle Node. That split is recommended for the described game because it isolates login/lobby traffic from real-time battle traffic.</p>
+</section>
+
+<section id="concepts">
+<h2>2. The two different routing problems</h2>
+<h3>Problem A: Where should a new connection go?</h3>
+<p>A client opens a TCP/TLS connection to a public endpoint such as <code>game.example.com:443</code>. The load balancer chooses a healthy Gateway. Once the TCP connection is established, it remains attached to that Gateway for its lifetime.</p>
+<h3>Problem B: Where is a player who is already connected?</h3>
+<p>A matchmaking service or notification service knows <code>player_id=10001</code>, but does not own the player's socket. It must discover the Gateway ID and ask that Gateway to send the message through its local session.</p>
+<div class="callout warn"><strong>Do not confuse these:</strong> A load balancer is not a directory for all existing players. It selects the destination for new connections. A session registry maps an authenticated player/session to the Gateway that currently owns it.</div>
+<h3>Why the distinction matters</h3>
+<ul>
+<li>TCP connections are stateful and cannot be moved to another Gateway by changing a Redis key.</li>
+<li>The Gateway that accepted the socket owns the socket and its TLS stream.</li>
+<li>Redis can tell another service which Gateway to contact, but cannot make another process write to the original socket.</li>
+<li>If the connection dies, the client establishes a new connection and can land on a different Gateway.</li>
+</ul>
+</section>
+
+<section id="overview">
+<h2>3. Full distributed architecture</h2>
+<div class="diagram">
+<svg viewBox="0 0 1000 650" role="img" aria-label="Clients, load balancer, gateways, session registry, services and battle nodes">
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#63748d"/></marker></defs>
+<rect class="bx" x="355" y="15" width="290" height="55" rx="12"/><text class="tx" x="500" y="39" text-anchor="middle">Unity / C# clients</text><text class="sub" x="500" y="57" text-anchor="middle">public TCP + TLS endpoint</text>
+<path class="arr" d="M500 70 V105"/>
+<rect class="gy" x="345" y="105" width="310" height="55" rx="12"/><text class="tx" x="500" y="138" text-anchor="middle">HA load balancer pair / edge</text>
+<path class="arr" d="M500 160 V192"/>
+<path class="arr" d="M500 192 H230 V222"/><path class="arr" d="M500 192 H770 V222"/>
+<rect class="bx" x="55" y="222" width="350" height="78" rx="12"/><text class="tx" x="230" y="250" text-anchor="middle">Gateway cluster</text><text class="sub" x="230" y="274" text-anchor="middle">GW-001 · GW-002 · GW-003 ...</text>
+<rect class="gr" x="595" y="222" width="350" height="78" rx="12"/><text class="tx" x="770" y="250" text-anchor="middle">Battle node cluster</text><text class="sub" x="770" y="274" text-anchor="middle">BN-001 · BN-002 · BN-003 ...</text>
+<path class="arr" d="M230 300 V335 H500"/><path class="arr" d="M770 300 V335 H500"/>
+<rect class="gr" x="345" y="335" width="310" height="68" rx="12"/><text class="tx" x="500" y="363" text-anchor="middle">Session / node registry</text><text class="sub" x="500" y="385" text-anchor="middle">Redis: player → owner metadata</text>
+<path class="arr" d="M230 300 V445 H190"/><path class="arr" d="M770 300 V445 H810"/>
+<rect class="gy" x="40" y="445" width="300" height="78" rx="12"/><text class="tx" x="190" y="474" text-anchor="middle">Control services</text><text class="sub" x="190" y="498" text-anchor="middle">Login · lobby · matchmaking</text>
+<rect class="gy" x="660" y="445" width="300" height="78" rx="12"/><text class="tx" x="810" y="474" text-anchor="middle">Data / operations</text><text class="sub" x="810" y="498" text-anchor="middle">PostgreSQL · monitoring · logs</text>
+<path class="arr" d="M340 484 H420 V403"/><path class="arr" d="M660 484 H580 V403"/>
+<text class="sub" x="500" y="575" text-anchor="middle">Registry is for discovery and ownership metadata—not for transporting every gameplay packet.</text>
+</svg>
+</div>
+<h3>Connection responsibilities</h3>
+<table><tr><th>Connection</th><th>Destination</th><th>Purpose</th></tr>
+<tr><td>Control TCP/TLS</td><td>Gateway</td><td>Login, account, lobby, room, matchmaking and assignment messages.</td></tr>
+<tr><td>Battle TCP/TLS</td><td>Battle Node</td><td>Movement, attack, skill input, snapshots, battle events and battle reconnect.</td></tr>
+<tr><td>Internal service channel</td><td>Gateway private endpoint</td><td>Low-rate server-originated control messages to a player.</td></tr>
+</table>
+</section>
+
+<section id="new-connection">
+<h2>4. New connection: load balancer</h2>
+<p>All clients use one public DNS name. The load balancer chooses a healthy Gateway when a new TCP connection arrives.</p>
+<div class="diagram">
+<svg viewBox="0 0 920 350" role="img" aria-label="Load balancer chooses gateway for new connection">
+<defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#63748d"/></marker></defs>
+<rect class="bx" x="340" y="18" width="240" height="55" rx="12"/><text class="tx" x="460" y="50" text-anchor="middle">New Unity TCP connection</text>
+<path class="arr" d="M460 73 V108"/>
+<rect class="gy" x="310" y="108" width="300" height="60" rx="12"/><text class="tx" x="460" y="143" text-anchor="middle">Load balancer</text>
+<path class="arr" d="M460 168 V205 H120 V235"/><path class="arr" d="M460 205 H350 V235"/><path class="arr" d="M460 205 H580 V235"/><path class="arr" d="M460 205 H810 V235"/>
+<rect class="gr" x="30" y="235" width="180" height="72" rx="10"/><text class="tx" x="120" y="264" text-anchor="middle">Gateway 1</text><text class="sub" x="120" y="285" text-anchor="middle">accepts socket</text>
+<rect class="gr" x="260" y="235" width="180" height="72" rx="10"/><text class="tx" x="350" y="264" text-anchor="middle">Gateway 2</text><text class="sub" x="350" y="285" text-anchor="middle">accepts socket</text>
+<rect class="gr" x="490" y="235" width="180" height="72" rx="10"/><text class="tx" x="580" y="264" text-anchor="middle">Gateway 3</text><text class="sub" x="580" y="285" text-anchor="middle">accepts socket</text>
+<rect class="gr" x="720" y="235" width="180" height="72" rx="10"/><text class="tx" x="810" y="264" text-anchor="middle">Gateway N</text><text class="sub" x="810" y="285" text-anchor="middle">accepts socket</text>
+<text class="sub" x="460" y="335" text-anchor="middle">The selected Gateway owns this TCP/TLS socket until it closes or fails.</text>
+</svg>
+</div>
+<h3>Load-balancing algorithms</h3>
+<table><tr><th>Algorithm</th><th>Behavior</th><th>Assessment for long-lived TCP sessions</th></tr>
+<tr><td>Least connections</td><td>Prefer backend with fewer active connections.</td><td>Good starting point for long-lived sessions; still account for connection cost differences.</td></tr>
+<tr><td>Weighted least connections</td><td>Least connections adjusted by backend weights.</td><td>Recommended if Gateway machines differ in capacity.</td></tr>
+<tr><td>Round robin</td><td>Distribute new connections in sequence.</td><td>Simple, but ignores uneven connection lifetime and server capacity.</td></tr>
+<tr><td>Source-IP hash</td><td>Route same source IP to same backend.</td><td>Usually avoid for mobile users behind carrier-grade NAT; many users can share one public IP.</td></tr>
+<tr><td>Consistent hash</td><td>Stable mapping by a chosen key.</td><td>Can be useful for specific designs, but not required for reconnect if session ownership is externalized.</td></tr>
+</table>
+<div class="callout good"><strong>Recommended starting point:</strong> HAProxy TCP frontend with least-connections or weighted least-connections and active health checks. The HAProxy manual describes <code>leastconn</code> as suitable for long-lived sessions. Tune weights from measured safe capacity, not just CPU count.</div>
+<h3>TLS termination choices</h3>
+<ul>
+<li><strong>TLS pass-through:</strong> load balancer forwards the encrypted TCP stream; Gateway performs TLS handshake and owns TLS state. The load balancer cannot inspect the authenticated player ID.</li>
+<li><strong>TLS termination at load balancer:</strong> load balancer decrypts client TLS and opens a separate protected connection to Gateway. This centralizes certificate handling but adds TLS termination capacity and requires trusted internal encryption/authentication.</li>
+</ul>
+<p>For a straightforward first implementation, use L4 TCP pass-through and terminate TLS in the Gateway. Test TLS handshake bursts and certificate rotation. The load balancer chooses a backend only for the new TCP connection; it does not move an established connection when load changes.</p>
+<figure>
+<img src="https://www.haproxy.com/assets/posts/haproxy-reverse-proxy-diagram.png" alt="HAProxy reverse proxy diagram showing clients reaching a load balancer and backend servers" loading="lazy">
+<figcaption>External reference image: HAProxy reverse-proxy/load-balancing concept. Source page: <a href="https://www.haproxy.com/glossary/what-is-a-reverse-proxy" target="_blank" rel="noopener">HAProxy — What is a reverse proxy?</a>. This is an illustrative web proxy diagram; your game uses long-lived TCP/TLS connections.</figcaption>
+</figure>
+</section>
+
+<section id="existing">
+<h2>5. Existing connection: distributed session registry</h2>
+<p>After a player authenticates, the Gateway records which process owns the player's control connection. The shared registry lets other services discover that owner.</p>
+<div class="diagram">
+<svg viewBox="0 0 920 360" role="img" aria-label="Player ID lookup through Redis to owning Gateway">
+<defs><marker id="ar3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#63748d"/></marker></defs>
+<rect class="gy" x="25" y="30" width="210" height="72" rx="10"/><text class="tx" x="130" y="58" text-anchor="middle">Matchmaking service</text><text class="sub" x="130" y="80" text-anchor="middle">knows player_id=10001</text>
+<path class="arr" d="M235 66 H350"/>
+<rect class="gr" x="350" y="30" width="220" height="72" rx="10"/><text class="tx" x="460" y="58" text-anchor="middle">Redis session registry</text><text class="sub" x="460" y="80" text-anchor="middle">returns GW-001 + generation</text>
+<path class="arr" d="M570 66 H685"/>
+<rect class="bx" x="685" y="30" width="210" height="72" rx="10"/><text class="tx" x="790" y="58" text-anchor="middle">Gateway 1</text><text class="sub" x="790" y="80" text-anchor="middle">internal SendToPlayer RPC</text>
+<path class="arr" d="M790 102 V160"/>
+<rect class="gr" x="665" y="160" width="250" height="72" rx="10"/><text class="tx" x="790" y="188" text-anchor="middle">Local session map</text><text class="sub" x="790" y="210" text-anchor="middle">player → local ClientSession</text>
+<path class="arr" d="M790 232 V285"/>
+<rect class="bx" x="665" y="285" width="250" height="55" rx="10"/><text class="tx" x="790" y="318" text-anchor="middle">Existing TCP/TLS socket → client</text>
+</svg>
+</div>
+<h3>Example mapping</h3>
+<table><tr><th>Player ID</th><th>Gateway ID</th><th>Connection ID</th><th>Generation</th></tr>
+<tr><td>10001</td><td>GW-001</td><td>CONN-A001</td><td>5</td></tr>
+<tr><td>10002</td><td>GW-003</td><td>CONN-C001</td><td>2</td></tr>
+<tr><td>10003</td><td>GW-002</td><td>CONN-B001</td><td>8</td></tr>
+<tr><td>10004</td><td>GW-001</td><td>CONN-A002</td><td>1</td></tr>
+<tr><td>10005</td><td>GW-004</td><td>CONN-D001</td><td>3</td></tr>
+</table>
+<p>Redis stores metadata such as Gateway ID, connection ID, generation, status and lease expiry. It does not store an OS socket descriptor or a live <code>ssl::stream</code>.</p>
+</section>
+
+<section id="local">
+<h2>6. Gateway local connection table</h2>
+<p>Each Gateway maintains a local in-memory map from authenticated player/session identity to its local connection object. This is the only place that can write to the socket.</p>
+<pre>struct ClientSession {
+    uint64_t player_id;
+    uint64_t connection_id;
+    uint64_t generation;
+
+    // Owns TCP socket + TLS stream + buffers.
+    // Has a per-session strand and bounded write queue.
+};
+
+class GatewaySessionManager {
+public:
+    void AddSession(
+        uint64_t player_id,
+        std::shared_ptr<ClientSession> session);
+
+    void RemoveSessionIfGenerationMatches(
+        uint64_t player_id,
+        uint64_t generation);
+
+    SendResult SendToPlayer(
+        uint64_t player_id,
+        uint64_t expected_generation,
+        const Message& message);
+
+private:
+    // Protect map access: use a sharded map, mutex,
+    // or serialize access through a manager executor.
+    std::unordered_map<
+        uint64_t,
+        std::shared_ptr<ClientSession>
+    > sessions_;
+};</pre>
+<div class="callout warn"><strong>Concurrency warning:</strong> An <code>unordered_map</code> is not safe for concurrent mutation/read without synchronization. Per-session Boost.Asio strands serialize handlers for one session, but they do not automatically protect a shared map accessed by unrelated sessions. Use sharding, a lock, or a serialized manager executor for the map.</div>
+<h3>Local map key choices</h3>
+<ul>
+<li>Use <code>player_id</code> if the product allows only one active control session per player.</li>
+<li>Use <code>(player_id, device_id)</code> or a separate session ID if multiple devices are allowed.</li>
+<li>Keep a distinct connection ID for each TCP connection, because one player can reconnect and obtain a new socket.</li>
+<li>Use a generation/fencing number so a stale connection cannot act after a newer session takes ownership.</li>
+</ul>
+</section>
+
+<section id="routing">
+<h2>7. Routing messages to the right Gateway</h2>
+<p>Suppose a service wants to send a room notification to Player 10001. It looks up the session owner, sends an internal request to GW-001, and GW-001 finds the local session and writes the message.</p>
+<div class="diagram">
+<svg viewBox="0 0 940 340" role="img" aria-label="Internal service message routed to correct gateway">
+<defs><marker id="ar4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#63748d"/></marker></defs>
+<rect class="gy" x="20" y="38" width="190" height="75" rx="10"/><text class="tx" x="115" y="66" text-anchor="middle">Business service</text><text class="sub" x="115" y="89" text-anchor="middle">send to player 10001</text>
+<path class="arr" d="M210 75 H315"/>
+<rect class="gr" x="315" y="38" width="205" height="75" rx="10"/><text class="tx" x="417" y="66" text-anchor="middle">Session registry</text><text class="sub" x="417" y="89" text-anchor="middle">owner = GW-001, gen = 5</text>
+<path class="arr" d="M520 75 H625"/>
+<rect class="bx" x="625" y="38" width="290" height="75" rx="10"/><text class="tx" x="770" y="66" text-anchor="middle">Internal RPC to Gateway 1</text><text class="sub" x="770" y="89" text-anchor="middle">player, generation, payload</text>
+<path class="arr" d="M770 113 V168"/>
+<rect class="gr" x="625" y="168" width="290" height="70" rx="10"/><text class="tx" x="770" y="196" text-anchor="middle">Validate local ownership</text><text class="sub" x="770" y="217" text-anchor="middle">player + connection + generation</text>
+<path class="arr" d="M770 238 V282"/>
+<rect class="bx" x="625" y="282" width="290" height="45" rx="10"/><text class="tx" x="770" y="310" text-anchor="middle">Write through existing TLS socket</text>
+</svg>
+</div>
+<h3>Internal Gateway API</h3>
+<pre>message SendToPlayerRequest {
+  uint64 player_id = 1;
+  uint64 expected_generation = 2;
+  bytes payload = 3;
+  string message_type = 4;
+}
+
+enum SendResult {
+  SENT = 0;
+  NOT_LOCAL = 1;
+  STALE_GENERATION = 2;
+  DISCONNECTED = 3;
+  BACKPRESSURE = 4;
+}</pre>
+<p>The Gateway must validate the generation and local session before enqueueing the message to its serialized write queue. If the registry was stale and the Gateway returns <code>NOT_LOCAL</code> or <code>STALE_GENERATION</code>, the caller may refresh the registry once and retry according to message semantics.</p>
+<h3>Do not route every game packet through this mechanism</h3>
+<p>The session registry is for service-to-player discovery and control notifications. The player's incoming gameplay packets already arrive at the Battle Node that owns the battle connection. Do not perform a Redis lookup for every movement or attack packet.</p>
+</section>
+
+<section id="redis">
+<h2>8. Redis data model and operations</h2>
+<h3>Suggested keys</h3>
+<table><tr><th>Key</th><th>Purpose</th><th>Example fields</th></tr>
+<tr><td><code>session:control:{player_id}</code></td><td>Control connection owner</td><td>gateway_id, connection_id, generation, status, lease_until</td></tr>
+<tr><td><code>gateway:{gateway_id}</code></td><td>Gateway directory / health</td><td>private_endpoint, state, capacity, heartbeat</td></tr>
+<tr><td><code>session:battle:{player_id}</code></td><td>Optional battle connection metadata</td><td>battle_node_id, battle_id, connection_id, generation</td></tr>
+<tr><td><code>battle:{battle_id}</code></td><td>Battle assignment metadata</td><td>node_id, state, mode, players</td></tr>
+</table>
+<h3>Example control-session record</h3>
+<pre>HSET session:control:10001 \
+  gateway_id GW-001 \
+  connection_id CONN-A001 \
+  generation 5 \
+  status CONNECTED \
+  lease_until_ms 1760000000000
+
+EXPIRE session:control:10001 30</pre>
+<p>The expiration is illustrative. A common starting design is a 30-second lease renewed every 10 seconds, but tune it to your failure-detection and reconnect policy. Keep the lease refresh asynchronous and batch where appropriate.</p>
+<h3>Read the owner</h3>
+<pre>HGET session:control:10001 gateway_id
+HGETALL session:control:10001</pre>
+<h3>Gateway directory record</h3>
+<pre>HSET gateway:GW-001 \
+  private_endpoint 10.10.1.11:9001 \
+  state ACTIVE \
+  max_sessions 7500 \
+  connected_sessions 6120
+
+EXPIRE gateway:GW-001 15</pre>
+<p>Gateway registration should be refreshed by a health/lease heartbeat. Do not treat a stale registry record as proof that the Gateway is healthy; use active health checks and lease freshness.</p>
+<h3>Redis is not a per-packet router</h3>
+<ul>
+<li>Do not query Redis for every packet received from a client.</li>
+<li>Do not store socket descriptors or TLS objects in Redis.</li>
+<li>Do not use Redis Pub/Sub as the sole durable transport for critical messages; Pub/Sub is transient.</li>
+<li>Use the registry when another service needs to discover the owner; then route over an internal RPC/channel.</li>
+<li>Batch or group messages by Gateway for fan-out operations.</li>
+</ul>
+</section>
+
+<section id="claim">
+<h2>9. Atomic session claim and generation</h2>
+<p>A reconnect can arrive at a different Gateway while the old Gateway still believes the old TCP connection is alive. A generation number is a fencing token that distinguishes the current owner from stale owners.</p>
+<h3>Example before and after reconnect</h3>
+<table><tr><th>Field</th><th>Before</th><th>After successful reconnect</th></tr>
+<tr><td>Player ID</td><td>10001</td><td>10001</td></tr>
+<tr><td>Gateway ID</td><td>GW-001</td><td>GW-003</td></tr>
+<tr><td>Connection ID</td><td>CONN-A001</td><td>CONN-C099</td></tr>
+<tr><td>Generation</td><td>5</td><td>6</td></tr>
+</table>
+<h3>Atomic claim pseudocode (Lua)</h3>
+<p>Use a Redis Lua script or Redis Function to make the generation check, ownership update and lease refresh one atomic operation. The example below expects the reconnect credential to contain the generation the client is allowed to replace. Production logic must also validate the signed credential before executing the script.</p>
+<pre>-- KEYS[1] = session key
+-- ARGV[1] = expected generation from valid reconnect ticket
+-- ARGV[2] = new gateway id
+-- ARGV[3] = new connection id
+-- ARGV[4] = lease seconds
+
+local current = tonumber(
+  redis.call('HGET', KEYS[1], 'generation') or '0'
+)
+local expected = tonumber(ARGV[1])
+
+if current ~= expected then
+  return {0, current} -- stale ticket / competing reconnect
+end
+
+local next_generation = current + 1
+
+redis.call('HSET', KEYS[1],
+  'gateway_id', ARGV[2],
+  'connection_id', ARGV[3],
+  'generation', next_generation,
+  'status', 'CONNECTED'
+)
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[4]))
+
+return {1, next_generation}</pre>
+<div class="callout warn"><strong>Important:</strong> This is an illustrative claim pattern, not a complete authentication protocol. Define initial login, reconnect, forced logout, multiple-device and expired-session policies separately. For Redis Cluster, keys touched by one script must be compatible with the cluster's hash-slot rules. Keep scripts short because Redis executes them atomically and blocks other commands while a script runs.</div>
+<h3>Lease renewal must check ownership</h3>
+<p>Gateway GW-001 should renew a session lease only if the stored Gateway ID and generation still match its local session. If the comparison fails, the Gateway must treat that session as superseded and close/disable it.</p>
+<pre>-- Pseudocode for conditional lease renewal:
+if stored_gateway_id == my_gateway_id
+   and stored_generation == local_generation then
+    refresh TTL and last_seen
+else
+    mark local session superseded
+    close or disable it
+end</pre>
+<h3>Conditional disconnect cleanup</h3>
+<p>When an old socket closes, do not blindly delete the player's session key. Delete or mark disconnected only if the stored connection ID and generation still match that old socket. Otherwise an old disconnect callback could erase the newer connection's record.</p>
+</section>
+
+<section id="reconnect">
+<h2>10. Reconnection and duplicate login</h2>
+<div class="diagram">
+<svg viewBox="0 0 940 370" role="img" aria-label="Reconnect to a different Gateway and replace old session">
+<defs><marker id="ar5" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#63748d"/></marker></defs>
+<rect class="bx" x="20" y="28" width="180" height="70" rx="10"/><text class="tx" x="110" y="56" text-anchor="middle">Unity client</text><text class="sub" x="110" y="78" text-anchor="middle">reconnects</text>
+<rect class="gy" x="270" y="28" width="180" height="70" rx="10"/><text class="tx" x="360" y="56" text-anchor="middle">Load balancer</text><text class="sub" x="360" y="78" text-anchor="middle">new TCP route</text>
+<rect class="gr" x="520" y="28" width="180" height="70" rx="10"/><text class="tx" x="610" y="56" text-anchor="middle">Gateway 3</text><text class="sub" x="610" y="78" text-anchor="middle">new connection</text>
+<rect class="gy" x="760" y="28" width="160" height="70" rx="10"/><text class="tx" x="840" y="56" text-anchor="middle">Redis</text><text class="sub" x="840" y="78" text-anchor="middle">claim generation</text>
+<path class="arr" d="M200 63 H270"/><path class="arr" d="M450 63 H520"/><path class="arr" d="M700 63 H760"/>
+<rect class="or" x="500" y="190" width="220" height="70" rx="10"/><text class="tx" x="610" y="218" text-anchor="middle">Gateway 1</text><text class="sub" x="610" y="240" text-anchor="middle">old session generation 5</text>
+<path class="arr" d="M840 98 V145 H610 V190"/>
+<text class="sub" x="720" y="137" text-anchor="middle">invalidate / notify old owner</text>
+<rect class="gr" x="500" y="290" width="220" height="60" rx="10"/><text class="tx" x="610" y="325" text-anchor="middle">New owner: GW-003 / gen 6</text>
+<path class="arr" d="M610 260 V290"/>
+</svg>
+</div>
+<h3>Reconnect steps</h3>
+<ol>
+<li>Client reconnects to the same public DNS name; it does not need to know the previous Gateway.</li>
+<li>Load balancer sends the new TCP connection to any healthy Gateway.</li>
+<li>Client proves identity using a valid reconnect credential/session token over TLS.</li>
+<li>New Gateway checks the player/battle session and claims a new generation atomically.</li>
+<li>Old Gateway is notified or discovers on lease renewal that its generation is stale.</li>
+<li>Old local connection is closed or disabled.</li>
+<li>New Gateway records the new local session and responds with success.</li>
+<li>Client resumes lobby/control state; battle state is restored from the Battle Node if its battle connection was lost.</li>
+</ol>
+<h3>Duplicate login policy</h3>
+<p>Choose one policy explicitly:</p>
+<table><tr><th>Policy</th><th>Behavior</th><th>Use case</th></tr>
+<tr><td>Reject new login</td><td>New device is denied while an active session exists.</td><td>Strict single-device policy.</td></tr>
+<tr><td>Replace old session</td><td>New authenticated session increments generation and fences old session.</td><td>Common game-account behavior.</td></tr>
+<tr><td>Multiple device sessions</td><td>Each device gets a separate session ID and its own connection record.</td><td>Cross-device or spectator use cases.</td></tr>
+</table>
+<p>Do not rely on IP address to identify a device or session. Mobile users can change public IPs and multiple players may share one carrier NAT address.</p>
+</section>
+
+<section id="failure">
+<h2>11. Gateway crash and failover</h2>
+<h3>Example: Gateway 1 crashes</h3>
+<div class="grid">
+<div class="card"><span class="badge" style="background:#fff0f1;color:#a22d37">Failed</span><h3>Gateway 1</h3><div class="kpi" style="color:#a22d37">7,500</div><p>Example clients lose the control TCP connection.</p></div>
+<div class="card"><span class="badge green">Healthy</span><h3>Gateway 2–4</h3><div class="kpi" style="color:#16784b">22,500</div><p>Existing sessions remain connected; they are not moved.</p></div>
+</div>
+<h3>Recovery behavior</h3>
+<ol>
+<li>Health checks detect Gateway 1 failure and mark it unhealthy.</li>
+<li>Load balancer stops sending new connections to Gateway 1.</li>
+<li>Clients detect socket loss and reconnect to the public endpoint.</li>
+<li>Healthy Gateways authenticate reconnect credentials and atomically claim new session generations.</li>
+<li>Control messages resume through the new Gateway.</li>
+<li>If the separate battle connection to a Battle Node survived, the battle may continue without reconnecting it.</li>
+<li>If the battle connection also failed, the client reconnects to the assigned Battle Node and requests a full state snapshot.</li>
+</ol>
+<div class="callout warn"><strong>Do not expire every session immediately on one failed health probe.</strong> Use health thresholds, gateway leases and fencing generations. A network partition can make a healthy Gateway temporarily unreachable from one observer. Fencing prevents an old owner from acting after a new owner has claimed the session.</div>
+<h3>Failover capacity and reconnect storm</h3>
+<p>If four Gateways each normally hold 7,500 clients, losing one leaves 22,500 existing clients on the other three. The 7,500 displaced clients then reconnect, giving the surviving Gateways an average of 10,000 clients each if evenly redistributed. A design sized only for 7,500 per Gateway cannot survive this failure without overload.</p>
+<p>Use N+1 capacity. For example, five Gateways each proven to handle 7,500 sessions gives 37,500 total capacity. Normal average is 6,000 per Gateway; after one failure, four Gateways still have 30,000 aggregate capacity. Add further headroom for reconnect bursts and uneven distribution.</p>
+<h3>Reconnect storm protection</h3>
+<ul>
+<li>Client-side exponential backoff with jitter; do not let all 7,500 clients retry simultaneously.</li>
+<li>Gateway TLS handshake rate limits and bounded handshake concurrency.</li>
+<li>Load balancer health checks and connection limits.</li>
+<li>Authentication capacity reserved for reconnects.</li>
+<li>Redis claim operations must be short and atomic.</li>
+<li>Battle Nodes should tolerate a reconnect burst without blocking simulation ticks.</li>
+</ul>
+</section>
+
+<section id="battle-routing">
+<h2>12. Separate battle routing</h2>
+<p>For the selected architecture, control traffic and battle traffic should have independent ownership records.</p>
+<div class="grid">
+<div class="card"><h3>Control Session Registry</h3><p class="muted">Player → Gateway → control connection</p><pre>player 10001
+  gateway_id: GW-001
+  connection: CTRL-A001
+  generation: 5</pre></div>
+<div class="card"><h3>Battle Session Registry</h3><p class="muted">Player/Battle → Battle Node → battle connection</p><pre>player 10001
+  battle_id: 50001
+  battle_node: BN-002
+  connection: BTL-B099
+  generation: 3</pre></div>
+</div>
+<p>The Battle Node knows which players belong to each battle and maintains its own local battle-connection table. It does not need to ask the Gateway where a battle player is for every gameplay packet.</p>
+<pre>struct BattleConnection {
+    uint64_t player_id;
+    uint64_t battle_id;
+    uint64_t connection_id;
+    uint64_t generation;
+    std::shared_ptr<ClientSession> session;
+};</pre>
+<p>When a player disconnects from a battle, the Battle Node preserves the player entity and allows reconnect according to the battle's grace-period policy. The Gateway session and battle session can be reconnected independently.</p>
+<h3>Why this separation matters</h3>
+<ul>
+<li>Gateway failure need not terminate a healthy battle TCP connection.</li>
+<li>Battle traffic does not add an extra Gateway hop.</li>
+<li>Control-plane scaling and battle-plane scaling can be planned separately.</li>
+<li>Battle nodes can be selected per match based on CPU/tick load and region.</li>
+</ul>
+</section>
+
+<section id="capacity">
+<h2>13. Gateway capacity and N+1 sizing</h2>
+<h3>Example 30,000-player control-plane sizing</h3>
+<p>Assume each Gateway is benchmarked and approved for a safe maximum of 7,500 active control connections. This is only an example; actual safe capacity depends on TLS cost, packet rate, per-session memory, message fan-out, CPU, NIC and file-descriptor limits.</p>
+<table><tr><th>Gateway count</th><th>Safe capacity each</th><th>Aggregate capacity</th><th>After one Gateway failure</th></tr>
+<tr><td>4</td><td>7,500</td><td>30,000</td><td>22,500 — insufficient for all 30K reconnects</td></tr>
+<tr><td>4</td><td>10,000</td><td>40,000</td><td>30,000 — no extra headroom</td></tr>
+<tr><td>5</td><td>7,500</td><td>37,500</td><td>30,000 — exactly N+1 capacity</td></tr>
+<tr><td>5</td><td>9,000</td><td>45,000</td><td>36,000 — additional headroom</td></tr>
+</table>
+<div class="callout good"><strong>Illustrative recommendation:</strong> five Gateway nodes each benchmarked for 7,500–9,000 control sessions is a better 30K starting design than four nodes each sized exactly for 7,500. Confirm capacity with realistic TLS, packet rates, memory and reconnect tests.</div>
+<h3>Gateway capacity is not just connection count</h3>
+<table><tr><th>Resource</th><th>What to measure</th></tr>
+<tr><td>Memory</td><td>RSS per connection, TLS state, read/write buffers, session metadata.</td></tr>
+<tr><td>CPU</td><td>TLS encryption/decryption, packet parsing, serialization, internal RPC, logging.</td></tr>
+<tr><td>Network</td><td>Inbound/outbound Mbps, packets per second, NIC queue and drops.</td></tr>
+<tr><td>File descriptors</td><td>Client sockets, internal sockets, logs, database/cache connections.</td></tr>
+<tr><td>Queues</td><td>Per-session output queue bytes, internal message queue age.</td></tr>
+<tr><td>Failure recovery</td><td>Concurrent TLS handshakes and session claims after a node failure.</td></tr>
+</table>
+<h3>Two connections per player</h3>
+<p>If every player holds one control connection and one battle connection, 30,000 players produce about 60,000 client-side TCP/TLS sockets across the cluster. The control sockets live on Gateways; battle sockets live on Battle Nodes. Do not add both socket populations to the Gateway connection count if battle clients connect directly to Battle Nodes.</p>
+</section>
+
+<section id="network">
+<h2>14. Internal communication and network design</h2>
+<h3>Service-to-Gateway routing</h3>
+<p>Use a private network for service-to-service calls. A service can resolve Gateway ID to a private endpoint through a Gateway directory/service-discovery mechanism, then call the Gateway's internal API.</p>
+<table><tr><th>Traffic</th><th>Recommended transport</th><th>Notes</th></tr>
+<tr><td>Client ↔ Gateway</td><td>TCP + TLS</td><td>Public control channel.</td></tr>
+<tr><td>Client ↔ Battle Node</td><td>TCP + TLS</td><td>Direct battle channel.</td></tr>
+<tr><td>Service ↔ Gateway</td><td>gRPC over HTTP/2 + mTLS</td><td>Suitable for control RPC and moderate message traffic.</td></tr>
+<tr><td>Service discovery / session metadata</td><td>Redis or dedicated registry</td><td>Metadata lookup, leases and ownership.</td></tr>
+<tr><td>High-volume internal event distribution</td><td>Optional message broker</td><td>Introduce only if direct RPC and measured load justify it.</td></tr>
+</table>
+<p>gRPC supports unary and streaming RPCs and Protocol Buffers service definitions. For a Gateway's <code>SendToPlayer</code> operation, a unary RPC is usually sufficient. For high-rate control fan-out, batch messages by Gateway to reduce RPC overhead.</p>
+<h3>Message routing algorithm</h3>
+<pre>SendToPlayer(player_id, message):
+  1. Read session metadata from local cache or Redis.
+  2. Get gateway_id, connection_id, generation.
+  3. Resolve gateway_id to private endpoint.
+  4. Call Gateway.SendToPlayer(player_id, generation, message).
+  5. Gateway checks local map and generation.
+  6. Gateway queues write on the session strand.
+  7. If NOT_LOCAL or STALE_GENERATION:
+       refresh registry once and retry if message is safe to retry.
+  8. If DISCONNECTED:
+       apply product policy (drop ephemeral notice,
+       persist important notification, or wait for reconnect).</pre>
+<h3>Do not use Redis as the message bus for everything</h3>
+<p>Redis is the ownership directory. It is not a socket multiplexer. For low-rate internal control messages, gRPC is simple. If many services need asynchronous fan-out, evaluate NATS or another broker, but group messages by Gateway and keep the Gateway as the final socket owner. Durable business events should use a durable queue/outbox pattern where loss is unacceptable.</p>
+</section>
+
+<section id="implementation">
+<h2>15. C++ implementation structure</h2>
+<h3>Suggested Gateway modules</h3>
+<pre>GatewayServer/
+  main.cpp
+  network/
+    TcpAcceptor.cpp
+    TlsSession.cpp
+    PacketFramer.cpp
+    WriteQueue.cpp
+  session/
+    GatewaySessionManager.cpp
+    ClientSession.cpp
+    SessionLifecycle.cpp
+    SessionLeaseRenewer.cpp
+    SessionGeneration.cpp
+  registry/
+    RedisSessionRegistry.cpp
+    GatewayDirectory.cpp
+  routing/
+    GatewayMessageRouter.cpp
+    InternalGatewayService.cpp
+    SendToPlayer.cpp
+  monitoring/
+    GatewayMetrics.cpp
+    HealthEndpoint.cpp
+    StructuredLogger.cpp</pre>
+<h3>Session record</h3>
+<pre>struct SessionRecord {
+    uint64_t player_id;
+    uint64_t gateway_id;
+    uint64_t connection_id;
+    uint64_t generation;
+    uint64_t lease_expiry_ms;
+    SessionStatus status;
+};</pre>
+<h3>Gateway send method</h3>
+<pre>SendResult GatewaySessionManager::SendToPlayer(
+    uint64_t player_id,
+    uint64_t expected_generation,
+    const Message& message)
+{
+    auto session = FindLocalSession(player_id);
+
+    if (!session)
+        return SendResult::NOT_LOCAL;
+
+    if (session->generation() != expected_generation)
+        return SendResult::STALE_GENERATION;
+
+    // Post onto the session's strand.
+    // Strand handler checks session is still open,
+    // checks bounded write queue capacity,
+    // serializes frame and starts async_write if idle.
+    session->PostSend(message);
+
+    return SendResult::QUEUED;
+}</pre>
+<p>In production, distinguish <code>QUEUED</code> from <code>SENT</code>: an asynchronous write is not complete merely because the message was accepted into a local queue. Provide completion/error handling and queue limits.</p>
+<h3>Session lifecycle state machine</h3>
+<pre>ACCEPTED
+   ↓
+TLS_HANDSHAKE
+   ↓
+AUTHENTICATING
+   ↓
+ACTIVE
+   ↓
+SUPERSEDED / DISCONNECTING
+   ↓
+CLOSED</pre>
+<p>Use one per-session strand for socket, TLS stream, read state and write queue. Use a separate synchronization strategy for the global local-session map.</p>
+</section>
+
+<section id="sequence">
+<h2>16. End-to-end sequence examples</h2>
+<h3>A. First login</h3>
+<pre>Unity client
+  → public DNS / load balancer
+  → Gateway 2 selected
+  → TLS handshake
+  → login token/password verification
+  → Gateway 2 creates local ClientSession
+  → atomic session claim in Redis:
+       player_id = 10001
+       gateway_id = GW-002
+       connection_id = CONN-B010
+       generation = 1
+  → login response to Unity</pre>
+<h3>B. Matchmaking sends a notification</h3>
+<pre>Matchmaking service
+  → lookup player 10001 in session registry
+  ← GW-002, connection CONN-B010, generation 1
+  → internal RPC to GW-002
+  → GW-002 checks local map and generation
+  → enqueue message on session strand
+  → async TLS write on existing socket
+  → Unity receives notification</pre>
+<h3>C. Reconnect to a different Gateway</h3>
+<pre>Player 10001 loses connection to GW-002
+  → Unity reconnects to public endpoint
+  → load balancer selects GW-004
+  → GW-004 validates reconnect credential
+  → atomic claim: expected generation 1
+  → Redis changes owner to GW-004, generation 2
+  → GW-002's old generation is fenced
+  → GW-004 registers local session
+  → Unity receives reconnect success</pre>
+<h3>D. Old Gateway's delayed disconnect callback</h3>
+<pre>GW-002 later notices old socket closed
+  → tries to remove player 10001 generation 1
+  → registry now contains generation 2
+  → conditional delete fails
+  → new GW-004 session is preserved</pre>
+<h3>E. Gateway crash</h3>
+<pre>GW-002 crashes
+  → load balancer removes it from new-connection pool
+  → clients detect TCP failure and back off with jitter
+  → clients reconnect through public endpoint
+  → healthy Gateways validate session credentials
+  → new generations are claimed
+  → control session resumes
+  → battle session independently reconnects if necessary</pre>
+</section>
+
+<section id="security">
+<h2>17. Security and correctness</h2>
+<table><tr><th>Risk</th><th>Mitigation</th></tr>
+<tr><td>Player guesses another player's ID</td><td>Require authenticated identity and authorization; IDs are not credentials.</td></tr>
+<tr><td>Stolen reconnect token</td><td>High entropy, short expiry, TLS, one-time use/rotation and server-side binding.</td></tr>
+<tr><td>Old Gateway sends after takeover</td><td>Generation fencing; verify ownership on sensitive downstream actions.</td></tr>
+<tr><td>Old socket close deletes new session</td><td>Conditional delete matching connection ID and generation.</td></tr>
+<tr><td>Two Gateways claim simultaneously</td><td>Atomic Redis claim with expected generation / compare-and-set.</td></tr>
+<tr><td>Redis metadata is stale</td><td>Gateway verifies local ownership; return NOT_LOCAL/STALE and refresh once.</td></tr>
+<tr><td>Gateway internal API exposed publicly</td><td>Private network, firewall, mTLS and service identity authorization.</td></tr>
+<tr><td>Message replay or duplicate RPC</td><td>Request IDs, idempotency for durable actions and sequence checks.</td></tr>
+<tr><td>Slow client fills write queue</td><td>Bounded queue, drop/coalesce ephemeral updates, disconnect policy.</td></tr>
+<tr><td>Mass reconnect overload</td><td>Client exponential backoff with jitter, rate limits and reserved auth capacity.</td></tr>
+</table>
+<h3>Message delivery semantics</h3>
+<ul>
+<li><strong>Ephemeral messages:</strong> online status, lobby refresh or transient UI update may be dropped if disconnected; client can refresh after reconnect.</li>
+<li><strong>Important durable messages:</strong> reward granted, purchase result or battle result should be persisted and replayable/idempotent.</li>
+<li><strong>Battle snapshots:</strong> usually replaceable; the latest full snapshot is more useful than an old backlog. Do not accumulate unlimited snapshots.</li>
+</ul>
+</section>
+
+<section id="operations">
+<h2>18. Operations and monitoring</h2>
+<h3>Gateway metrics</h3>
+<table><tr><th>Metric</th><th>Purpose</th></tr>
+<tr><td>active_control_sessions</td><td>Current local session count.</td></tr>
+<tr><td>tcp_connections</td><td>Accepted sockets, handshake and closed counts.</td></tr>
+<tr><td>tls_handshake_duration / failures</td><td>Detect TLS CPU or certificate issues.</td></tr>
+<tr><td>session_claim_success / conflict</td><td>Detect reconnect and duplicate-login behavior.</td></tr>
+<tr><td>session_lease_renewal_failures</td><td>Detect registry/network problems.</td></tr>
+<tr><td>internal_rpc_latency / errors</td><td>Measure service-to-Gateway routing.</td></tr>
+<tr><td>outbound_queue_bytes</td><td>Detect slow clients/backpressure.</td></tr>
+<tr><td>file_descriptors</td><td>Detect descriptor exhaustion.</td></tr>
+<tr><td>reconnect_rate</td><td>Detect network or node failures.</td></tr>
+</table>
+<h3>Registry and load-balancer metrics</h3>
+<ul>
+<li>Number of active Gateway leases and stale Gateway records.</li>
+<li>Session ownership distribution by Gateway.</li>
+<li>Redis command latency and connection-pool saturation.</li>
+<li>Load-balancer active connections, new connections/sec and backend health.</li>
+<li>Connection rejection and reconnect storm rate.</li>
+<li>Capacity remaining after loss of one Gateway (N+1 check).</li>
+</ul>
+<h3>Operational state transitions</h3>
+<table><tr><th>Gateway state</th><th>Behavior</th></tr>
+<tr><td>STARTING</td><td>Initialize dependencies, register health, do not accept traffic yet.</td></tr>
+<tr><td>ACTIVE</td><td>Accept new connections and own sessions.</td></tr>
+<tr><td>DRAINING</td><td>Stop new connections; preserve existing sessions while clients reconnect or sessions are moved by explicit protocol.</td></tr>
+<tr><td>UNHEALTHY</td><td>Remove from new-connection pool; alert; do not assume every existing socket has instantly closed.</td></tr>
+<tr><td>STOPPED</td><td>Process ended; leases expire or are explicitly cleaned up with fencing.</td></tr>
+</table>
+</section>
+
+<section id="alternatives">
+<h2>19. Alternatives and trade-offs</h2>
+<h3>Redis registry vs sticky sessions</h3>
+<table><tr><th>Approach</th><th>Advantages</th><th>Limitations</th></tr>
+<tr><td>Sticky load balancing</td><td>Can route repeat connections using a key when the key is visible and stable.</td><td>Does not preserve a dead TCP connection; can pin clients to a failed/overloaded node; source-IP affinity is poor for carrier NAT.</td></tr>
+<tr><td>Redis session registry</td><td>Any Gateway can accept reconnect; services can discover current owner; explicit generation/fencing.</td><td>Adds registry operations and lifecycle complexity; needs HA and atomic update design.</td></tr>
+<tr><td>Consistent-hash Gateway selection</td><td>Can give stable placement for a known key.</td><td>Not a substitute for current ownership state; changes in node membership remap keys; reconnect still requires authentication and claim.</td></tr>
+</table>
+<p>For this game, use a shared session registry rather than relying on sticky sessions. Sticky routing can be an optimization, not the source of truth.</p>
+<h3>Redis vs dedicated service directory</h3>
+<ul>
+<li>Redis is a pragmatic starting point for player session metadata, leases and Gateway health.</li>
+<li>Consul or etcd can be used for service discovery/configuration and health, but they are not automatically a replacement for every high-churn player-session record.</li>
+<li>At very large scale, partition the session registry by player ID and region, and avoid one central hot key or a single overloaded Redis primary.</li>
+</ul>
+<h3>Direct RPC vs message broker</h3>
+<ul>
+<li>Direct gRPC to the owner Gateway is simple for request/response control messages.</li>
+<li>Batch notifications by Gateway to reduce RPC overhead.</li>
+<li>A broker can help with fan-out and asynchronous workflows, but it does not own client sockets; the Gateway still performs the final write.</li>
+<li>Do not add Kafka/NATS solely to route a small number of online-player notifications before measuring a need.</li>
+</ul>
+</section>
+
+<section id="checklist">
+<h2>20. Production checklist</h2>
+<h3>Architecture</h3>
+<ul>
+<li>☐ Load balancer selects only new TCP connections.</li>
+<li>☐ Each Gateway owns its local TCP/TLS sockets.</li>
+<li>☐ Session registry maps player/session to Gateway and connection metadata.</li>
+<li>☐ Battle connections go directly to Battle Nodes.</li>
+<li>☐ Internal routing uses private authenticated channels.</li>
+</ul>
+<h3>Session correctness</h3>
+<ul>
+<li>☐ Session generation increments on reconnect/takeover.</li>
+<li>☐ Redis claim is atomic and checks expected generation.</li>
+<li>☐ Lease renewal verifies Gateway ID and generation.</li>
+<li>☐ Disconnect cleanup is conditional on connection ID and generation.</li>
+<li>☐ Duplicate-login policy is explicit.</li>
+<li>☐ Redis outage behavior is defined (fail closed for ownership changes, avoid unsafe dual ownership).</li>
+</ul>
+<h3>Scale and resilience</h3>
+<ul>
+<li>☐ Gateway capacity is benchmarked with realistic TLS and packet rates.</li>
+<li>☐ N+1 capacity survives one Gateway failure.</li>
+<li>☐ Reconnect uses exponential backoff with jitter.</li>
+<li>☐ TLS handshake bursts are tested.</li>
+<li>☐ Slow-client output queues are bounded.</li>
+<li>☐ Gateway draining is implemented.</li>
+<li>☐ Battle continuity is independent of control Gateway where possible.</li>
+</ul>
+<h3>First implementation milestone</h3>
+<div class="callout good"><strong>Build this vertical slice first:</strong> two Gateway processes, one Redis instance, one small load balancer, one matchmaking service and two Unity clients. Prove that Client A can connect to Gateway 1, a service can find and message it, then Client A can reconnect to Gateway 2 and the old generation is rejected. Only after that should you scale the same design to 30,000 simulated clients.</div>
+</section>
+
+<section id="references">
+<h2>21. Images and reference URLs</h2>
+<p>The images below are external illustrative references. They are not screenshots of the user's own system. They are hot-linked from the publisher/source pages; internet access is required to display them.</p>
+<div class="grid">
+<figure>
+<img src="https://miro.medium.com/v2/resize%3Afit%3A1400/1%2AR2WOhzjlsDN13_wZsoCZTg.png" alt="Session storage separated from application servers using a shared Redis store" loading="lazy">
+<figcaption><strong>Shared session store with Redis.</strong> Useful conceptual illustration of multiple application servers using shared session metadata. Original source: <a href="https://medium.com/@heizence6626/%EC%9D%B8%EC%A6%9D-%EC%9D%B8%EA%B0%80-%EA%B8%B0%EB%B3%B8-%EA%B0%9C%EB%85%90-%EC%84%B8%EC%85%98%EA%B3%BC-%EC%BF%A0%ED%82%A4-b0cec237618f" target="_blank" rel="noopener">Medium article</a>.</figcaption>
+</figure>
+<figure>
+<img src="https://www.haproxy.com/assets/posts/haproxy-reverse-proxy-diagram.png" alt="HAProxy reverse proxy diagram with clients, Internet and backend servers" loading="lazy">
+<figcaption><strong>Load balancer / reverse proxy concept.</strong> Original source: <a href="https://www.haproxy.com/glossary/what-is-a-reverse-proxy" target="_blank" rel="noopener">HAProxy — What is a reverse proxy?</a>.</figcaption>
+</figure>
+<figure>
+<img src="https://samirpaulb.github.io/files/session-persistence-shared-storage.webp" alt="Load balancer distributing requests to multiple servers with shared session storage" loading="lazy">
+<figcaption><strong>Shared session persistence across servers.</strong> Original source: <a href="https://samirpaulb.github.io/posts/system-design/" target="_blank" rel="noopener">Samir Paul — System Design Notes</a>.</figcaption>
+</figure>
+<figure>
+<img src="https://images.ctfassets.net/23aumh6u8s0i/x5G9Wk0UKPq2MNIk861E1/a5f79fcc9b7fcdea41fbd62fd83efb70/redis-session-store-flow-xxl" alt="Session store lifecycle illustration" loading="lazy">
+<figcaption><strong>Session-store lifecycle.</strong> Original source: <a href="https://auth0.com/blog/introduction-to-redis-install-cli-commands-and-data-types/" target="_blank" rel="noopener">Auth0 — Introduction to Redis</a>.</figcaption>
+</figure>
+</div>
+<h3>Official technical documentation</h3>
+<ol>
+<li><a href="https://docs.haproxy.org/2.6/configuration.html" target="_blank" rel="noopener">HAProxy Configuration Manual</a> — load-balancing algorithms, including least-connections, health checks and TCP configuration.</li>
+<li><a href="https://www.haproxy.org/" target="_blank" rel="noopener">HAProxy project</a> — official project site.</li>
+<li><a href="https://www.boost.org/doc/libs/latest/doc/html/boost_asio/overview/core/strands.html" target="_blank" rel="noopener">Boost.Asio Strands</a> — serialized event-handler execution.</li>
+<li><a href="https://www.boost.org/doc/libs/latest/doc/html/boost_asio/overview/basics.html" target="_blank" rel="noopener">Boost.Asio asynchronous operations</a> — asynchronous operation lifecycle and io_context.</li>
+<li><a href="https://redis.io/docs/latest/manual/data-types/hashes/" target="_blank" rel="noopener">Redis Hashes</a> — hash fields and expiration support.</li>
+<li><a href="https://redis.io/docs/latest/commands/expire/" target="_blank" rel="noopener">Redis EXPIRE</a> — key TTL behavior.</li>
+<li><a href="https://redis.io/docs/latest/interact/programmability/eval-intro/" target="_blank" rel="noopener">Redis Lua scripting</a> — atomic script execution for compare-and-update operations.</li>
+<li><a href="https://redis.io/docs/latest/develop/programmability/functions-intro/" target="_blank" rel="noopener">Redis Functions</a> — server-side functions in Redis 7 and later.</li>
+<li><a href="https://grpc.io/docs/what-is-grpc/core-concepts/" target="_blank" rel="noopener">gRPC core concepts</a> — service definitions, unary and streaming RPCs, deadlines and lifecycle.</li>
+<li><a href="https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/health_checking.html" target="_blank" rel="noopener">Envoy health checking</a> — active health checks and unhealthy-host handling.</li>
+</ol>
+<h3>Image attribution note</h3>
+<p>Each external image is linked to its original source page. The images are included as explanatory references only. If a publisher changes its URL, blocks hot-linking or removes the image, open the source page from the adjacent link.</p>
+</section>
+
+<section>
+<h2>Final design recommendation</h2>
+<p class="lead">For a 30,000-client game, use a load balancer for new connections, a Redis-backed session registry for ownership discovery, a local session map inside each Gateway, private RPC for service-to-Gateway messages, and independent battle connections to Battle Nodes.</p>
+<div class="callout good"><strong>Most important implementation rule:</strong> Redis tells you which Gateway should receive a message; the Gateway's local session table tells you which actual socket to write to. The socket itself never moves between Gateway processes.</div>
+<p>Start with two Gateways and Redis in a test environment. Validate login, registry publication, message routing, reconnect to a different Gateway, generation fencing, and old-session cleanup. Then test N+1 capacity and reconnect storms before deploying 30,000 clients.</p>
+</section>
+
+</main>
+</div>
+<footer><p>Engineering design document. Capacity and node counts are examples that must be validated with the target hardware, TLS settings, message rates and failure tests. Third-party images remain the property of their respective publishers.</p></footer>
+</body></html>
