@@ -1,0 +1,124 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "linux-release",
+      "displayName": "Linux Release (Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "linux-debug",
+      "displayName": "Linux Debug (Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "windows-vs2022",
+      "displayName": "Windows x64 (Visual Studio 2022), bundled libraries",
+      "generator": "Visual Studio 17 2022",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "binaryDir": "${sourceDir}/build/windows-vs2022",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "windows-vs2022-notls",
+      "displayName": "Windows x64 (VS2022, no OpenSSL)",
+      "inherits": "windows-vs2022",
+      "binaryDir": "${sourceDir}/build/windows-vs2022-notls",
+      "cacheVariables": {
+        "ARENA_ENABLE_TLS": "OFF"
+      }
+    },
+    {
+      "name": "linux-release-systemlibs",
+      "displayName": "Linux Release, installed OpenSSL + MySQL client instead of third_party/",
+      "inherits": "linux-release",
+      "binaryDir": "${sourceDir}/build/linux-release-systemlibs",
+      "cacheVariables": {
+        "ARENA_BUNDLED_TLS": "OFF",
+        "ARENA_BUNDLED_MYSQL": "OFF"
+      }
+    },
+    {
+      "name": "windows-vs2022-systemlibs",
+      "displayName": "Windows x64 (VS2022), installed OpenSSL + MySQL client instead of third_party/",
+      "inherits": "windows-vs2022",
+      "binaryDir": "${sourceDir}/build/windows-vs2022-systemlibs",
+      "cacheVariables": {
+        "ARENA_BUNDLED_TLS": "OFF",
+        "ARENA_BUNDLED_MYSQL": "OFF",
+        "OPENSSL_ROOT_DIR": "$env{OPENSSL_ROOT_DIR}"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release"
+    },
+    {
+      "name": "linux-debug",
+      "configurePreset": "linux-debug"
+    },
+    {
+      "name": "windows-vs2022-release",
+      "configurePreset": "windows-vs2022",
+      "configuration": "Release"
+    },
+    {
+      "name": "windows-vs2022-debug",
+      "configurePreset": "windows-vs2022",
+      "configuration": "Debug"
+    },
+    {
+      "name": "linux-release-systemlibs",
+      "configurePreset": "linux-release-systemlibs"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "windows-vs2022",
+      "configurePreset": "windows-vs2022",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

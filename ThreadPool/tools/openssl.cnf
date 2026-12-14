@@ -1,0 +1,9 @@
+# Minimal OpenSSL/LibreSSL configuration used by tools/gen_cert.sh and
+# tools/gen_cert.ps1 so the command also works with an openssl tool that has no
+# default config file (for example the one built from third_party/ with
+# -DARENA_BUILD_OPENSSL_TOOL=ON). The subject comes from -subj on the command
+# line; the empty section below just satisfies "req".
+[ req ]
+distinguished_name = req_distinguished_name
+
+[ req_distinguished_name ]
