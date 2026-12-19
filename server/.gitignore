@@ -1,5 +1,7 @@
 out/
-data/
-logs/
+# runtime data and logs: keep the folders, not the contents
+data/*
+!data/.gitkeep
+logs/*
+!logs/.gitkeep
 certs/*.key
-certs/*.srl
