@@ -1,0 +1,94 @@
+{
+  "serverId": "gs-linux-01",
+  "worldFile": "config/world.json",
+  "devMode": true,
+  "game": {
+    "bind": "0.0.0.0",
+    "port": 7777,
+    "maxConnections": 5000,
+    "ioThreads": 4,
+    "maxFrameBytes": 262144
+  },
+  "tls": {
+    "certFile": "certs/server.crt",
+    "keyFile": "certs/server.key",
+    "minVersion": "1.3"
+  },
+  "admin": {
+    "enabled": true,
+    "bind": "127.0.0.1",
+    "port": 8443,
+    "readToken": "dev-read-token-change-me",
+    "adminToken": "dev-admin-token-change-me"
+  },
+  "database": {
+    "type": "sqlite",
+    "path": "data/virtualcity.db",
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "virtualcity",
+    "password": "",
+    "database": "virtualcity",
+    "poolSize": 8,
+    "tls": false
+  },
+  "session": {
+    "resumeTokenTtlSec": 86400,
+    "linkdeadGraceSec": 60,
+    "matchGraceSec": 30,
+    "idleTimeoutSec": 45,
+    "pingIntervalMs": 2000,
+    "maxReliableQueueBytes": 1048576
+  },
+  "rateLimits": {
+    "requestsPerSec": 40,
+    "requestBurst": 80,
+    "chatBurst": 5,
+    "chatWindowSec": 5,
+    "loginPerIpPerMin": 600,
+    "registerPerIpPerMin": 600
+  },
+  "security": {
+    "pbkdf2Iterations": 100000,
+    "maxFailedLoginsPerAccount": 10,
+    "lockoutSec": 300
+  },
+  "photos": {
+    "mediaBaseUrl": "https://localhost:9444",
+    "signingKey": "dev-media-signing-key-change-me-0123456789abcdef",
+    "uploadTokenTtlSec": 300,
+    "downloadUrlTtlSec": 600,
+    "maxPhotosPerUser": 50,
+    "uploadsPerHour": 20,
+    "maxUploadBytes": 2097152
+  },
+  "chat": {
+    "dmRetentionDays": 90,
+    "roomHistory": 100,
+    "publicHistory": 20,
+    "typingMinIntervalMs": 1500
+  },
+  "tickRateHz": 20,
+  "mapUpdateSec": 5,
+  "log": {
+    "level": "info",
+    "file": "logs/server.log"
+  },
+  "cluster": {
+    "enabled": false,
+    "redis": {
+      "host": "127.0.0.1",
+      "port": 6379,
+      "password": "",
+      "db": 0
+    },
+    "ticketKey": "dev-ticket-key-change-me-0123456789abcdef",
+    "ticketTtlSec": 30,
+    "publicHost": "localhost",
+    "publicPort": 0,
+    "cities": [],
+    "heartbeatSec": 2,
+    "serverTtlSec": 10,
+    "allowDirectLogin": false
+  }
+}

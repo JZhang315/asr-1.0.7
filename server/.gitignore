@@ -1,0 +1,5 @@
+out/
+data/
+logs/
+certs/*.key
+certs/*.srl

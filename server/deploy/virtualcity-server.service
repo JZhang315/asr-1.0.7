@@ -1,0 +1,24 @@
+# systemd unit (Ubuntu). Install: copy build output + config + certs to /opt/virtualcity,
+#   sudo useradd -r -s /usr/sbin/nologin virtualcity && sudo chown -R virtualcity /opt/virtualcity
+#   sudo cp deploy/virtualcity-server.service /etc/systemd/system/ && sudo systemctl enable --now virtualcity-server
+[Unit]
+Description=Virtual City game server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=virtualcity
+WorkingDirectory=/opt/virtualcity
+ExecStart=/opt/virtualcity/bin/virtualcity-server --config /opt/virtualcity/config/server.json
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=30
+LimitNOFILE=65536
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/virtualcity/data /opt/virtualcity/logs
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
