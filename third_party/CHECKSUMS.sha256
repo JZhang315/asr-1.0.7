@@ -1,0 +1,3 @@
+# sha256 of the upstream release tarballs these directories were unpacked from (tests/ and man/ removed from LibreSSL)
+290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22  libressl-4.4.1.tar.gz  (https://ftp.openbsd.org/pub/OpenBSD/LibreSSL/, also github.com/libressl/portable releases)
+212f15c99175e4b167c765576bec69f893809099957f78fca29b4f1b921c09d7  mariadb-connector-c-3.4.12-src.tar.gz  (https://archive.mariadb.org/connector-c-3.4.12/)

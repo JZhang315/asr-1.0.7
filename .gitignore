@@ -1,0 +1,22 @@
+# build output
+build/
+out/
+*.o
+*.obj
+*.exe
+*.pdb
+# runtime data
+data/
+logs/
+*.log
+# C#
+client/**/bin/
+client/**/obj/
+.vs/
+# editors
+.idea/
+*.swp
+# web/portal/dist and web/portal/node_modules are kept on purpose: offline builds
+# bundled on purpose, whatever the rules above say (node_modules contains tsc.exe)
+!web/portal/node_modules/**
+!third_party/**
