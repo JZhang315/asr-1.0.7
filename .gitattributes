@@ -1,4 +1,0 @@
-* text=auto
-*.sh text eol=lf
-# vendored third-party files are stored byte-for-byte (no line-ending conversion), so checksums stay valid
-server/third_party/** -text

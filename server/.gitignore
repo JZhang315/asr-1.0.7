@@ -1,7 +1,0 @@
-out/
-# runtime data and logs: keep the folders, not the contents
-data/*
-!data/.gitkeep
-logs/*
-!logs/.gitkeep
-certs/*.key
