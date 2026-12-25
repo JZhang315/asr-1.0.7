@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 560" width="1400" height="560" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="First test on the bench, without the real phone line"><title>First test on the bench, without the real phone line</title><defs><marker id="a0F766E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F766E"/></marker><marker id="b0F766E" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#0F766E"/></marker><marker id="a6D3FC0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6D3FC0"/></marker><marker id="b6D3FC0" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#6D3FC0"/></marker><marker id="aC2410C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C2410C"/></marker><marker id="bC2410C" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#C2410C"/></marker></defs><rect width="1400" height="560" fill="#FFFFFF"/>
+<rect x="40" y="170" width="230" height="140" rx="10" fill="#FDEFE6" stroke="#C2410C" stroke-width="2.5"/>
+<text x="155.0" y="226.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">Bench supply</text>
+<text x="155.0" y="252.1" font-size="16" fill="#5A6B69" text-anchor="middle">48 V DC</text>
+<text x="155.0" y="272.1" font-size="16" fill="#5A6B69" text-anchor="middle">current limit 50 mA</text>
+<rect x="380" y="180" width="180" height="80" rx="10" fill="#FFFFFF" stroke="#C2410C" stroke-width="2.5"/>
+<text x="470.0" y="216.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">1 kohm, 3 W</text>
+<text x="470.0" y="242.1" font-size="16" fill="#5A6B69" text-anchor="middle">resistor in series</text>
+<rect x="730" y="120" width="280" height="240" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="870.0" y="236.6" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">B7 Phone Bridge</text>
+<text x="870.0" y="265.6" font-size="18" fill="#5A6B69" text-anchor="middle">J1 pins 2 and 3</text>
+<rect x="1130" y="170" width="230" height="140" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="1245.0" y="236.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">TalkBand B7</text>
+<text x="1245.0" y="262.1" font-size="16" fill="#5A6B69" text-anchor="middle">already paired</text>
+<path d="M270,220 L380,220" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M560,220 L730,220" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<text x="665" y="208.0" font-size="16" fill="#C2410C" text-anchor="middle">J1 pin 3</text>
+<path d="M730,290 L270,290" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<text x="330" y="280.0" font-size="16" fill="#C2410C" text-anchor="middle">J1 pin 2</text>
+<path d="M1010,240 L1130,240" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)" marker-start="url(#b6D3FC0)" stroke-dasharray="10 8"/>
+<rect x="560" y="430" width="220" height="90" rx="10" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<text x="670.0" y="471.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">Volt meter</text>
+<text x="670.0" y="497.1" font-size="16" fill="#5A6B69" text-anchor="middle">across J1</text>
+<path d="M620,430 L620,220" fill="none" stroke="#1B2B2A" stroke-width="2.5" stroke-dasharray="5 5"/>
+<path d="M700,430 L700,290" fill="none" stroke="#1B2B2A" stroke-width="2.5" stroke-dasharray="5 5"/>
+<rect x="880" y="430" width="200" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="980.0" y="471.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">USB adapter</text>
+<text x="980.0" y="497.1" font-size="16" fill="#5A6B69" text-anchor="middle">5 V</text>
+<path d="M980,430 L980,360" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="215" y="400.0" font-size="19" fill="#C2410C" text-anchor="middle" font-weight="700">After pressing the button: 7-10 V</text>
+<text x="200" y="428.0" font-size="17" fill="#5A6B69" text-anchor="middle">Before: about 48 V</text>
+</svg>

@@ -1,0 +1,54 @@
+OFF-HOOK DC  CTR  I(mA)  V tip-ring  V line side  RX emitter V  LED drive V  RX out V  TX LED mA
+             1.3     18      5.31         3.15         0.12         1.69       1.59      2.29
+             1.3     25      6.25         3.84         0.18         1.69       1.59      2.29
+             1.3     35      7.57         4.80         0.29         1.69       1.59      2.29
+             1.3     50      9.52         6.21         0.47         1.69       1.59      2.29
+             1.3     80     13.33         8.99         0.86         1.69       1.59      2.29
+             2.6     18      5.06         2.91         0.19         1.69       1.59      2.29
+             2.6     25      6.01         3.60         0.32         1.69       1.59      2.29
+             2.6     35      7.33         4.56         0.53         1.69       1.59      2.29
+             2.6     50      9.28         5.97         0.88         1.69       1.59      2.29
+             2.6     80     13.09         8.75         1.64         1.69       1.59      2.29
+AUDIO (25 mA)  CTR line  f(Hz)  TX DAC->line dB  RX line->ADC dB  echo DAC->ADC dB  return loss dB
+                1.3 600     300         -14.3            -4.9            -18.2             28.6
+                1.3 600    1000         -14.4            -4.9            -18.2             39.0
+                1.3 600    3400         -14.6            -5.1            -18.6             48.8
+                1.3 CN      300         -12.8            -4.9            -16.9             14.6
+                1.3 CN     1000         -13.0            -4.9            -17.0             13.7
+                1.3 CN     3400         -14.7            -5.1            -18.7              9.4
+                2.6 600     300          -8.4             0.7             -6.6             28.7
+                2.6 600    1000          -8.4             0.7             -6.6             38.5
+                2.6 600    3400          -8.6             0.5             -7.0             45.0
+                2.6 CN      300          -6.9             0.7             -5.3             14.3
+                2.6 CN     1000          -7.1             0.7             -5.4             13.5
+                2.6 CN     3400          -8.7             0.5             -7.2              9.4
+--- supply of the chip 3.3 V (normal)
+DISTORTION  dir  CTR  loop mA   test level   THD %   output Vpp
+            tx   1.3     20       2.00 Vpk     1.78     0.75
+            tx   1.3     50       2.00 Vpk     1.77     0.78
+            tx   2.6     20       2.00 Vpk     1.61     1.49
+            tx   2.6     50       2.00 Vpk     1.59     1.54
+            rx   1.3     20       0.35 Vpk     1.87     0.36
+            rx   1.3     50       0.35 Vpk     0.43      0.5
+            rx   2.6     20       0.35 Vpk      2.2     0.68
+            rx   2.6     50       0.35 Vpk     0.45     0.97
+--- supply of the chip 3.1 V (battery nearly empty)
+DISTORTION  dir  CTR  loop mA   test level   THD %   output Vpp
+            tx   1.3     20       2.00 Vpk     2.06     0.75
+            tx   1.3     50       2.00 Vpk     2.05     0.77
+            tx   2.6     20       2.00 Vpk     1.89     1.48
+            tx   2.6     50       2.00 Vpk     1.87     1.52
+            rx   1.3     20       0.35 Vpk     1.84     0.36
+            rx   1.3     50       0.35 Vpk     0.42      0.5
+            rx   2.6     20       0.35 Vpk     2.14     0.68
+            rx   2.6     50       0.35 Vpk     0.44     0.97
+RING DETECT  Vrms  Hz  LED peak(mA)  (need >=0.35)
+               40  20     0.68
+               75  25     1.57
+               90  25     1.88
+               90  50     3.25
+USB PLUG-IN  R42 ohm  cable uH  highest charger input voltage (limit 5.5 V)
+                0.02         1       8.84   <- without R42
+                   1       0.5       5.25
+                   1         1       5.25
+                   1         2       5.36

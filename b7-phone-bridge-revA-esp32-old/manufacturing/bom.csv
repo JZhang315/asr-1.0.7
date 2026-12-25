@@ -1,0 +1,37 @@
+Comment,Designator,Footprint,Qty,Suggested part,Function
+RJ11 6P4C,J1,RJ14_Connfly_DS1133-S4_Horizontal,1,DS1133-S4 or equal,"Phone line socket, centre pair used"
+250V 120mA PTC,RT1,PTC_Radial_P5.08mm,1,TRF250-120 or equal,"Telecom resettable fuse, 250 V"
+P3100SB,D1,D_SMB,1,P3100SB or equal,"Thyristor surge protector, 275 V standoff"
+100nF 250V X7R,C1,C_1206_3216Metric,1,,
+22k,R1,R_1206_3216Metric,1,,
+LTV-354T,U4,SO-4_4.4x3.6mm_P2.54mm,1,LTV-354T / EL354N,"AC-input optocoupler, ring detect"
+AQY214S,K1,SO-4_4.4x4.3mm_P2.54mm,1,AQY214S / APY214S / GAQY214S,"PhotoMOS 400 V, hook switch"
+MB6S,BR1,TO-269AA,1,MB6S,Bridge 600 V
+SMAJ18A,D2,D_SMA,1,SMAJ18A,Clamp during hook transition
+4.7k,"R4,R14,R15",R_0603_1608Metric,3,,
+3.3k,R5,R_0603_1608Metric,1,,
+22uF 25V,C4,C_1206_3216Metric,1,,
+BCP56,Q1,SOT-223-3_TabPin2,1,BCP56,Holds DC loop current
+22R 1/4W,R6,R_1206_3216Metric,1,,
+10uF 25V,C5,C_1206_3216Metric,1,,
+SM-LP-5001,T1,Bourns_SM-LP-5001,1,Bourns SM-LP-5001,"600:600 line transformer, 2 kVrms"
+ESD 5V,D3,D_SOD-323,1,PESD5V0S1BA or equal,Codec protection
+180R 1%,"R7,R8",R_0603_1608Metric,2,,
+3.3k 1%,"R9,R11",R_0603_1608Metric,2,,
+5.1k 1%,"R10,R12",R_0603_1608Metric,2,,
+1uF 16V,"C6,C7,C18,C9,C10,C11,C12",C_0603_1608Metric,7,,
+ESP32-MINI-1-N4,U1,ESP32-MINI-1,1,ESP32-MINI-1-N4 (LCSC C2980305),Bluetooth Classic + BLE module
+ES8311,U2,VQFN-20-1EP_3x3mm_P0.4mm_EP1.7x1.7mm_ThermalVias,1,ES8311 (LCSC C962342),Mono audio codec
+AP2112K-3.3,U3,SOT-23-5,1,AP2112K-3.3 / ME6211C33,3.3 V 600 mA LDO
+USB-C 5V,J2,USB_C_Receptacle_HRO_TYPE-C-31-M-12,1,TYPE-C-31-M-12,Power input
+47k,R2,R_0603_1608Metric,1,,
+330R,R3,R_0603_1608Metric,1,,
+10k,R16,R_0603_1608Metric,1,,
+22uF 6.3V,C16,C_0805_2012Metric,1,,
+100nF 16V,"C17,C8",C_0603_1608Metric,2,,
+1k,R19,R_0603_1608Metric,1,,
+GREEN,D4,LED_0603_1608Metric,1,,
+PAIR / TAKE LINE,SW1,SW_Push_1P1T_XKB_TS-1187A,1,TS-1187A,User button
+2.2R,R13,R_0603_1608Metric,1,,
+10uF 10V,"C13,C14,C15",C_0805_2012Metric,3,,
+5.1k,"R17,R18",R_0603_1608Metric,2,,

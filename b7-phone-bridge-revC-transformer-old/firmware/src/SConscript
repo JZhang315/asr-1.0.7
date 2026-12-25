@@ -1,0 +1,14 @@
+Import('RTT_ROOT')
+Import('rtconfig')
+from building import *
+
+cwd = GetCurrentDir()
+src = Glob('*.c')
+# Replace SDK functions without editing the SDK:
+#  - hfp_ag_audio_opt: the SDK sends gateway audio to an unfinished 4G path, we use the chip's analog pins
+#  - audio_3a_*:       voice processing, we use a phone-line echo canceller
+wrap = ['hfp_ag_audio_opt', 'audio_3a_open', 'audio_3a_close', 'audio_3a_far_put',
+        'audio_3a_dnlink_buf_is_full', 'audio_3a_downlink', 'audio_3a_uplink']
+group = DefineGroup('b7_app', src, depend=[''], CPPPATH=[cwd],
+                    LINKFLAGS=['-Wl,--wrap=' + f for f in wrap])
+Return('group')

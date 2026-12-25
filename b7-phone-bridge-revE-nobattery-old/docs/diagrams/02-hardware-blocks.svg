@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="Hardware block diagram"><title>Hardware block diagram</title><defs><marker id="a0F766E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F766E"/></marker><marker id="b0F766E" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#0F766E"/></marker><marker id="a6D3FC0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6D3FC0"/></marker><marker id="b6D3FC0" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#6D3FC0"/></marker><marker id="aC2410C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C2410C"/></marker><marker id="bC2410C" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#C2410C"/></marker></defs><rect width="1600" height="900" fill="#FFFFFF"/>
+<rect x="20" y="60" width="700" height="810" rx="16" fill="#FDEFE6" stroke="#C2410C" stroke-width="2" stroke-dasharray="10 7"/>
+<rect x="880" y="60" width="700" height="810" rx="16" fill="#E6F4F1" stroke="#0F766E" stroke-width="2" stroke-dasharray="10 7"/>
+<text x="370" y="42.0" font-size="21" fill="#C2410C" text-anchor="middle" font-weight="700">TELEPHONE LINE SIDE - DANGEROUS VOLTAGE</text>
+<text x="1230" y="42.0" font-size="21" fill="#0F766E" text-anchor="middle" font-weight="700">USB SIDE - SAFE LOW VOLTAGE</text>
+<text x="800" y="30.0" font-size="17" fill="#1B2B2A" text-anchor="middle" font-weight="700">ISOLATION</text>
+<text x="800" y="51.2" font-size="17" fill="#1B2B2A" text-anchor="middle" font-weight="700">BARRIER</text>
+<rect x="50" y="110" width="170" height="90" rx="10" fill="#FFFFFF" stroke="#C2410C" stroke-width="2.5"/>
+<text x="135.0" y="152.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">J1</text>
+<text x="135.0" y="176.1" font-size="15" fill="#5A6B69" text-anchor="middle">RJ11 socket</text>
+<rect x="270" y="110" width="180" height="90" rx="10" fill="#FFFFFF" stroke="#C2410C" stroke-width="2.5"/>
+<text x="360.0" y="142.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">RT1 + D1</text>
+<text x="360.0" y="166.8" font-size="15" fill="#5A6B69" text-anchor="middle">fuse and surge</text>
+<text x="360.0" y="185.5" font-size="15" fill="#5A6B69" text-anchor="middle">protection</text>
+<rect x="500" y="330" width="190" height="90" rx="10" fill="#FFFFFF" stroke="#C2410C" stroke-width="2.5"/>
+<text x="595.0" y="362.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">BR1</text>
+<text x="595.0" y="386.8" font-size="15" fill="#5A6B69" text-anchor="middle">bridge: either</text>
+<text x="595.0" y="405.5" font-size="15" fill="#5A6B69" text-anchor="middle">polarity works</text>
+<rect x="50" y="240" width="170" height="100" rx="10" fill="#FFFFFF" stroke="#C2410C" stroke-width="2.5"/>
+<text x="135.0" y="277.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">C1 + R1</text>
+<text x="135.0" y="301.8" font-size="15" fill="#5A6B69" text-anchor="middle">ring signal</text>
+<text x="135.0" y="320.5" font-size="15" fill="#5A6B69" text-anchor="middle">coupling</text>
+<rect x="50" y="500" width="190" height="110" rx="10" fill="#FFFFFF" stroke="#C2410C" stroke-width="2.5"/>
+<text x="145.0" y="542.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Q1, R4-R6, C4</text>
+<text x="145.0" y="566.8" font-size="15" fill="#5A6B69" text-anchor="middle">holds the line:</text>
+<text x="145.0" y="585.5" font-size="15" fill="#5A6B69" text-anchor="middle">DC loop current</text>
+<rect x="290" y="500" width="170" height="110" rx="10" fill="#FFFFFF" stroke="#C2410C" stroke-width="2.5"/>
+<text x="375.0" y="542.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">C5 + R40</text>
+<text x="375.0" y="566.8" font-size="15" fill="#5A6B69" text-anchor="middle">600 ohm</text>
+<text x="375.0" y="585.5" font-size="15" fill="#5A6B69" text-anchor="middle">termination</text>
+<rect x="500" y="500" width="190" height="110" rx="10" fill="#FFFFFF" stroke="#C2410C" stroke-width="2.5"/>
+<text x="595.0" y="552.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">D2</text>
+<text x="595.0" y="576.1" font-size="15" fill="#5A6B69" text-anchor="middle">clamp, 18 V</text>
+<rect x="735" y="120" width="130" height="80" rx="10" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<text x="800.0" y="157.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">K1</text>
+<text x="800.0" y="181.1" font-size="15" fill="#5A6B69" text-anchor="middle">hook switch</text>
+<rect x="735" y="250" width="130" height="80" rx="10" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<text x="800.0" y="287.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">U4</text>
+<text x="800.0" y="311.1" font-size="15" fill="#5A6B69" text-anchor="middle">ring detect</text>
+<rect x="735" y="590" width="130" height="80" rx="10" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<text x="800.0" y="627.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">U7</text>
+<text x="800.0" y="651.1" font-size="15" fill="#5A6B69" text-anchor="middle">voice in</text>
+<rect x="735" y="740" width="130" height="80" rx="10" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<text x="800.0" y="777.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">U6</text>
+<text x="800.0" y="801.1" font-size="15" fill="#5A6B69" text-anchor="middle">voice out</text>
+<rect x="910" y="590" width="180" height="80" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1000.0" y="627.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">U5B</text>
+<text x="1000.0" y="651.1" font-size="15" fill="#5A6B69" text-anchor="middle">amplifier</text>
+<rect x="910" y="740" width="180" height="80" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1000.0" y="777.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">U5A</text>
+<text x="1000.0" y="801.1" font-size="15" fill="#5A6B69" text-anchor="middle">LED driver</text>
+<rect x="1180" y="250" width="220" height="570" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1290.0" y="482.2" font-size="26" fill="#1B2B2A" text-anchor="middle" font-weight="700">U1</text>
+<text x="1290.0" y="514.7" font-size="26" fill="#1B2B2A" text-anchor="middle" font-weight="700">AC6956C4</text>
+<text x="1290.0" y="546.2" font-size="18" fill="#5A6B69" text-anchor="middle">Bluetooth</text>
+<text x="1290.0" y="568.7" font-size="18" fill="#5A6B69" text-anchor="middle">+ processor</text>
+<text x="1290.0" y="591.2" font-size="18" fill="#5A6B69" text-anchor="middle">+ audio</text>
+<text x="1290.0" y="613.7" font-size="18" fill="#5A6B69" text-anchor="middle">+ 512 KB flash</text>
+<rect x="1450" y="250" width="110" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1505.0" y="292.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Y1</text>
+<text x="1505.0" y="316.1" font-size="15" fill="#5A6B69" text-anchor="middle">24 MHz</text>
+<rect x="1450" y="420" width="110" height="90" rx="10" fill="#FFFFFF" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="1505.0" y="462.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">AE1</text>
+<text x="1505.0" y="486.1" font-size="15" fill="#5A6B69" text-anchor="middle">antenna</text>
+<rect x="1450" y="590" width="110" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1505.0" y="632.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">D4, SW1</text>
+<text x="1505.0" y="656.1" font-size="15" fill="#5A6B69" text-anchor="middle">light, button</text>
+<rect x="910" y="430" width="180" height="80" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1000.0" y="467.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">D5</text>
+<text x="1000.0" y="491.1" font-size="15" fill="#5A6B69" text-anchor="middle">5 V to about 4.2 V</text>
+<rect x="1450" y="740" width="110" height="80" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1505.0" y="777.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">J2</text>
+<text x="1505.0" y="801.1" font-size="15" fill="#5A6B69" text-anchor="middle">USB-C</text>
+<path d="M220,155 L270,155" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)" marker-start="url(#bC2410C)"/>
+<path d="M450,155 L735,155" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M735,185 L595,185 L595,330" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M135,200 L135,240" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M220,290 L735,290" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<text x="420" y="280.0" font-size="16" fill="#C2410C" text-anchor="middle">ringing</text>
+<path d="M595,420 L595,460" fill="none" stroke="#C2410C" stroke-width="2.5"/>
+<path d="M145,460 L690,460" fill="none" stroke="#C2410C" stroke-width="2.5"/>
+<path d="M145,460 L145,500" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M375,460 L375,500" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M595,460 L595,500" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<text x="330" y="450.0" font-size="15" fill="#C2410C" text-anchor="middle">line voltage after the bridge</text>
+<path d="M690,460 L712,460 L712,630" fill="none" stroke="#C2410C" stroke-width="2.5"/>
+<path d="M712,630 L735,630" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M712,630 L712,780" fill="none" stroke="#C2410C" stroke-width="2.5"/>
+<path d="M735,780 L712,780" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M1180,150 L865,150" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="1000" y="140.0" font-size="16" fill="#0F766E" text-anchor="middle">take the line</text>
+<path d="M1180,150 L1240,150" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+<path d="M1240,150 L1240,250" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+<path d="M865,290 L1180,290" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="1020" y="280.0" font-size="16" fill="#0F766E" text-anchor="middle">ring pulses</text>
+<path d="M865,630 L910,630" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M1090,630 L1180,630" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="1135" y="620.0" font-size="16" fill="#0F766E" text-anchor="middle">ADC</text>
+<path d="M1180,780 L1090,780" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="1135" y="770.0" font-size="16" fill="#0F766E" text-anchor="middle">DAC</text>
+<path d="M910,780 L865,780" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M1450,295 L1400,295" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M1400,465 L1450,465" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)" marker-start="url(#b6D3FC0)"/>
+<path d="M1400,635 L1450,635" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)" marker-start="url(#b0F766E)"/>
+<path d="M1450,780 L1400,780" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)" marker-start="url(#b0F766E)"/>
+<text x="1408" y="730.0" font-size="16" fill="#0F766E" text-anchor="start">USB data</text>
+<path d="M1090,470 L1180,470" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="1135" y="460.0" font-size="16" fill="#0F766E" text-anchor="middle">VBAT</text>
+<path d="M1505,820 L1505,850 L890,850 L890,470" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+<path d="M890,470 L910,470" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="1010" y="843.0" font-size="15" fill="#0F766E" text-anchor="middle">5 V</text>
+</svg>

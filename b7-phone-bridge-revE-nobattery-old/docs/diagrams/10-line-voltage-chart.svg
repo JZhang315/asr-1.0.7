@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="Chart: voltage across the telephone line against loop current, circuit simulation"><title>Chart: voltage across the telephone line against loop current, circuit simulation</title><defs></defs><rect width="1200" height="620" fill="#FFFFFF"/>
+<text x="110" y="40.0" font-size="22" fill="#1B2B2A" text-anchor="start" font-weight="700">Voltage across the line while the line is taken (simulated)</text>
+<path d="M110,520.0 L1150,520.0" fill="none" stroke="#D5DEDC" stroke-width="1"/>
+<text x="98" y="526.0" font-size="17" fill="#5A6B69" text-anchor="end">0 V</text>
+<path d="M110,412.5 L1150,412.5" fill="none" stroke="#D5DEDC" stroke-width="1"/>
+<text x="98" y="418.5" font-size="17" fill="#5A6B69" text-anchor="end">4 V</text>
+<path d="M110,305.0 L1150,305.0" fill="none" stroke="#D5DEDC" stroke-width="1"/>
+<text x="98" y="311.0" font-size="17" fill="#5A6B69" text-anchor="end">8 V</text>
+<path d="M110,197.5 L1150,197.5" fill="none" stroke="#D5DEDC" stroke-width="1"/>
+<text x="98" y="203.5" font-size="17" fill="#5A6B69" text-anchor="end">12 V</text>
+<path d="M110,90.0 L1150,90.0" fill="none" stroke="#D5DEDC" stroke-width="1"/>
+<text x="98" y="96.0" font-size="17" fill="#5A6B69" text-anchor="end">16 V</text>
+<text x="110.0" y="550.0" font-size="17" fill="#5A6B69" text-anchor="middle">0</text>
+<text x="225.55555555555554" y="550.0" font-size="17" fill="#5A6B69" text-anchor="middle">10</text>
+<text x="341.1111111111111" y="550.0" font-size="17" fill="#5A6B69" text-anchor="middle">20</text>
+<text x="456.66666666666663" y="550.0" font-size="17" fill="#5A6B69" text-anchor="middle">30</text>
+<text x="572.2222222222222" y="550.0" font-size="17" fill="#5A6B69" text-anchor="middle">40</text>
+<text x="687.7777777777778" y="550.0" font-size="17" fill="#5A6B69" text-anchor="middle">50</text>
+<text x="803.3333333333333" y="550.0" font-size="17" fill="#5A6B69" text-anchor="middle">60</text>
+<text x="918.8888888888889" y="550.0" font-size="17" fill="#5A6B69" text-anchor="middle">70</text>
+<text x="1034.4444444444443" y="550.0" font-size="17" fill="#5A6B69" text-anchor="middle">80</text>
+<text x="1150.0" y="550.0" font-size="17" fill="#5A6B69" text-anchor="middle">90</text>
+<text x="630" y="590.0" font-size="18" fill="#5A6B69" text-anchor="middle">loop current of the telephone line, mA</text>
+<path d="M318.0,377.83125 L398.8888888888889,352.29999999999995 L514.4444444444445,316.82500000000005 L687.7777777777778,264.41875000000005 L1034.4444444444443,162.02499999999998" fill="none" stroke="#C2410C" stroke-width="3"/>
+<circle cx="318.0" cy="377.8" r="7" fill="#C2410C" stroke="#FFFFFF" stroke-width="2"/>
+<text x="318.0" y="359.8" font-size="18" fill="#1B2B2A" text-anchor="middle" font-weight="700">5.3 V</text>
+<circle cx="398.9" cy="352.3" r="7" fill="#C2410C" stroke="#FFFFFF" stroke-width="2"/>
+<text x="398.8888888888889" y="334.3" font-size="18" fill="#1B2B2A" text-anchor="middle" font-weight="700">6.2 V</text>
+<circle cx="514.4" cy="316.8" r="7" fill="#C2410C" stroke="#FFFFFF" stroke-width="2"/>
+<text x="514.4444444444445" y="298.8" font-size="18" fill="#1B2B2A" text-anchor="middle" font-weight="700">7.6 V</text>
+<circle cx="687.8" cy="264.4" r="7" fill="#C2410C" stroke="#FFFFFF" stroke-width="2"/>
+<text x="687.7777777777778" y="246.4" font-size="18" fill="#1B2B2A" text-anchor="middle" font-weight="700">9.5 V</text>
+<circle cx="1034.4" cy="162.0" r="7" fill="#C2410C" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1034.4444444444443" y="144.0" font-size="18" fill="#1B2B2A" text-anchor="middle" font-weight="700">13.3 V</text>
+</svg>

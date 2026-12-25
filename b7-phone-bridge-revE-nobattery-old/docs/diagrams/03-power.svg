@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 560" width="1400" height="560" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="Power diagram"><title>Power diagram</title><defs><marker id="a0F766E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F766E"/></marker><marker id="b0F766E" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#0F766E"/></marker></defs><rect width="1400" height="560" fill="#FFFFFF"/>
+<rect x="40" y="200" width="180" height="100" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="130.0" y="246.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">J2 USB-C</text>
+<text x="130.0" y="272.1" font-size="16" fill="#5A6B69" text-anchor="middle">5 V input</text>
+<rect x="300" y="200" width="180" height="100" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="390.0" y="246.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">D5 SM4007</text>
+<text x="390.0" y="272.1" font-size="16" fill="#5A6B69" text-anchor="middle">drops about 0.8 V</text>
+<rect x="570" y="150" width="250" height="200" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="695.0" y="235.3" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">U1 AC6956C4</text>
+<text x="695.0" y="264.3" font-size="18" fill="#5A6B69" text-anchor="middle">has its own</text>
+<text x="695.0" y="286.8" font-size="18" fill="#5A6B69" text-anchor="middle">regulators inside</text>
+<path d="M220,250 L300,250" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="260" y="190.0" font-size="16" fill="#0F766E" text-anchor="middle">4.75-5.25 V</text>
+<path d="M480,250 L570,250" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="525" y="238.0" font-size="16" fill="#0F766E" text-anchor="middle">VBAT</text>
+<text x="525" y="280.0" font-size="15" fill="#5A6B69" text-anchor="middle">about 4.2 V</text>
+<text x="695" y="385.0" font-size="17" fill="#C2410C" text-anchor="middle" font-weight="700">Limit: VBAT must stay below 5.0 V</text>
+<rect x="980" y="60" width="380" height="130" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1170.0" y="111.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">VDDIO 3.3 V</text>
+<text x="1170.0" y="137.1" font-size="16" fill="#5A6B69" text-anchor="middle">op-amp U5, output of U7,</text>
+<text x="1170.0" y="157.1" font-size="16" fill="#5A6B69" text-anchor="middle">ring pull-up R2, dividers R22 and R24</text>
+<rect x="980" y="250" width="380" height="90" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1170.0" y="291.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">BT_AVDD 1.3 V</text>
+<text x="1170.0" y="317.1" font-size="16" fill="#5A6B69" text-anchor="middle">radio part of the chip only</text>
+<path d="M820,200 L900,200 L900,125 L980,125" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M820,295 L980,295" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<rect x="40" y="430" width="1320" height="100" rx="12" fill="#FDEFE6" stroke="#C2410C" stroke-width="2" stroke-dasharray="10 7"/>
+<text x="700" y="470.0" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">The telephone line side takes its own power from the telephone line.</text>
+<text x="700" y="502.0" font-size="18" fill="#5A6B69" text-anchor="middle">There is no wire between the two sides. Only light crosses (U4, U6, U7, K1).</text>
+</svg>

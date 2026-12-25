@@ -1,0 +1,2 @@
+{'silk_overlap': 22, 'silk_over_copper': 31, 'lib_footprint_issues': 44, 'silk_edge_clearance': 3}
+DRC PASS: 0 electrical, clearance, hole, courtyard or connection errors (only silkscreen/library notices)

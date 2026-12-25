@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1010" width="1400" height="1010" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="Incoming call, step by step"><title>Incoming call, step by step</title><defs><marker id="a6D3FC0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6D3FC0"/></marker><marker id="b6D3FC0" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#6D3FC0"/></marker><marker id="aC2410C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C2410C"/></marker><marker id="bC2410C" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#C2410C"/></marker></defs><rect width="1400" height="1010" fill="#FFFFFF"/>
+<rect x="80" y="20" width="280" height="80" rx="10" fill="#FDEFE6" stroke="#C2410C" stroke-width="2.5"/>
+<text x="220.0" y="56.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">Telephone line</text>
+<text x="220.0" y="82.1" font-size="16" fill="#5A6B69" text-anchor="middle">exchange and caller</text>
+<path d="M220,100 L220,980" fill="none" stroke="#D5DEDC" stroke-width="3"/>
+<rect x="560" y="20" width="280" height="80" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="700.0" y="56.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">B7 Phone Bridge</text>
+<text x="700.0" y="82.1" font-size="16" fill="#5A6B69" text-anchor="middle">software in U1</text>
+<path d="M700,100 L700,980" fill="none" stroke="#D5DEDC" stroke-width="3"/>
+<rect x="1040" y="20" width="280" height="80" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="1180.0" y="56.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">TalkBand B7</text>
+<text x="1180.0" y="82.1" font-size="16" fill="#5A6B69" text-anchor="middle">headset</text>
+<path d="M1180,100 L1180,980" fill="none" stroke="#D5DEDC" stroke-width="3"/>
+<path d="M220,150 L700,150" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<text x="460.0" y="140.0" font-size="18" fill="#C2410C" text-anchor="middle">ring voltage (20-50 Hz)</text>
+<rect x="530" y="176" width="340" height="44" rx="8" fill="#F3F6F5" stroke="#D5DEDC" stroke-width="1.5"/>
+<text x="700" y="205.0" font-size="16" fill="#1B2B2A" text-anchor="middle">counts pulses: is it a real ring?</text>
+<path d="M700,265 L1180,265" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<text x="940.0" y="255.0" font-size="18" fill="#6D3FC0" text-anchor="middle">+CIEV: 3,1  (incoming call)</text>
+<path d="M700,315 L1180,315" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<text x="940.0" y="305.0" font-size="18" fill="#6D3FC0" text-anchor="middle">RING, again every 3 s</text>
+<rect x="1010" y="341" width="340" height="44" rx="8" fill="#F3F6F5" stroke="#D5DEDC" stroke-width="1.5"/>
+<text x="1180" y="370.0" font-size="16" fill="#1B2B2A" text-anchor="middle">B7 rings</text>
+<path d="M1180,430 L700,430" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<text x="940.0" y="420.0" font-size="18" fill="#6D3FC0" text-anchor="middle">ATA  (you answer)</text>
+<path d="M700,480 L1180,480" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<text x="940.0" y="470.0" font-size="18" fill="#6D3FC0" text-anchor="middle">OK, +CIEV: 2,1, +CIEV: 3,0</text>
+<path d="M700,530 L220,530" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<text x="460.0" y="520.0" font-size="18" fill="#C2410C" text-anchor="middle">hook switch closes: line taken</text>
+<path d="M700,580 L1180,580" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<text x="940.0" y="570.0" font-size="18" fill="#6D3FC0" text-anchor="middle">voice link opens (eSCO, CVSD 8 kHz)</text>
+<rect x="70" y="615" width="1260" height="100" rx="12" fill="#E6F4F1" stroke="#0F766E" stroke-width="2" stroke-dasharray="8 6"/>
+<path d="M220,675 L700,675" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<text x="460.0" y="665.0" font-size="18" fill="#C2410C" text-anchor="middle">voice</text>
+<path d="M700,700 L220,700" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M700,675 L1180,675" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<text x="940.0" y="665.0" font-size="18" fill="#6D3FC0" text-anchor="middle">voice, echo removed</text>
+<path d="M1180,700 L700,700" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<path d="M1180,775 L700,775" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<text x="940.0" y="765.0" font-size="18" fill="#6D3FC0" text-anchor="middle">AT+CHUP  (you hang up)</text>
+<path d="M700,825 L1180,825" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<text x="940.0" y="815.0" font-size="18" fill="#6D3FC0" text-anchor="middle">OK, +CIEV: 3,0, +CIEV: 2,0</text>
+<path d="M700,875 L220,875" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<text x="460.0" y="865.0" font-size="18" fill="#C2410C" text-anchor="middle">hook switch opens: line released</text>
+<rect x="530" y="906" width="340" height="44" rx="8" fill="#F3F6F5" stroke="#D5DEDC" stroke-width="1.5"/>
+<text x="700" y="935.0" font-size="16" fill="#1B2B2A" text-anchor="middle">ready again after 1.5 s</text>
+</svg>

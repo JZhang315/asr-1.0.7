@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 700" width="1500" height="700" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="Battery logic: states of battery.c"><title>Battery logic: states of battery.c</title><defs><marker id="a1B2B2A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1B2B2A"/></marker><marker id="b1B2B2A" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1B2B2A"/></marker></defs><rect width="1500" height="700" fill="#FFFFFF"/>
+<rect x="40" y="270" width="320" height="130" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="200.0" y="332.2" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">ON BATTERY</text>
+<text x="200.0" y="361.2" font-size="17" fill="#5A6B69" text-anchor="middle">no USB, charger off</text>
+<rect x="590" y="40" width="320" height="130" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="750.0" y="102.2" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">SMALL CURRENT</text>
+<text x="750.0" y="131.2" font-size="17" fill="#5A6B69" text-anchor="middle">60 mA, Bluetooth waits</text>
+<rect x="590" y="270" width="320" height="130" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="750.0" y="332.2" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">CHARGING</text>
+<text x="750.0" y="361.2" font-size="17" fill="#5A6B69" text-anchor="middle">200 mA</text>
+<rect x="1140" y="270" width="320" height="130" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1300.0" y="321.6" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">FULL</text>
+<text x="1300.0" y="350.6" font-size="17" fill="#5A6B69" text-anchor="middle">charger holds 4.07 V</text>
+<text x="1300.0" y="371.8" font-size="17" fill="#5A6B69" text-anchor="middle">and feeds the board</text>
+<rect x="1140" y="520" width="320" height="130" rx="10" fill="#FDEFE6" stroke="#C2410C" stroke-width="2.5"/>
+<text x="1300.0" y="571.5" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">FAULT</text>
+<text x="1300.0" y="600.5" font-size="17" fill="#5A6B69" text-anchor="middle">charger off until</text>
+<text x="1300.0" y="621.8" font-size="17" fill="#5A6B69" text-anchor="middle">USB is unplugged</text>
+<rect x="40" y="520" width="320" height="130" rx="10" fill="#F3F6F5" stroke="#5A6B69" stroke-width="2.5"/>
+<text x="200.0" y="571.5" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">OFF</text>
+<text x="200.0" y="600.5" font-size="17" fill="#5A6B69" text-anchor="middle">deep sleep. Button or USB</text>
+<text x="200.0" y="621.8" font-size="17" fill="#5A6B69" text-anchor="middle">starts the board</text>
+<path d="M200,270 L200,105 L590,105" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="395" y="92.0" font-size="17" fill="#5A6B69" text-anchor="middle">USB in, battery below 3.0 V</text>
+<path d="M360,315 L590,315" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="475" y="303.0" font-size="17" fill="#5A6B69" text-anchor="middle">USB in</text>
+<path d="M590,365 L360,365" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="475" y="390.0" font-size="17" fill="#5A6B69" text-anchor="middle">USB out</text>
+<path d="M750,170 L750,270" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="765" y="225.0" font-size="17" fill="#5A6B69" text-anchor="start">above 3.05 V</text>
+<path d="M910,335 L1140,335" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="1025" y="323.0" font-size="17" fill="#5A6B69" text-anchor="middle">near full, 60 s</text>
+<path d="M910,105 L1480,105 L1480,585 L1460,585" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="1200" y="92.0" font-size="17" fill="#5A6B69" text-anchor="middle">longer than 2 h</text>
+<path d="M750,400 L750,585 L1140,585" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="945" y="573.0" font-size="17" fill="#5A6B69" text-anchor="middle">longer than 12 h, or voltage too high</text>
+<path d="M200,400 L200,520" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="215" y="445.0" font-size="17" fill="#5A6B69" text-anchor="start">below 3.3 V for 10 s,</text>
+<text x="215" y="467.0" font-size="17" fill="#5A6B69" text-anchor="start">or button held 6 s</text>
+</svg>

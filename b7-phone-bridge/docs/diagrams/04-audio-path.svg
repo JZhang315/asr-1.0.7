@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640" width="1600" height="640" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="Audio path with echo canceller"><title>Audio path with echo canceller</title><defs><marker id="a0F766E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F766E"/></marker><marker id="b0F766E" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#0F766E"/></marker><marker id="a6D3FC0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6D3FC0"/></marker><marker id="b6D3FC0" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#6D3FC0"/></marker><marker id="aC2410C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C2410C"/></marker><marker id="bC2410C" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#C2410C"/></marker></defs><rect width="1600" height="640" fill="#FFFFFF"/>
+<rect x="500" y="30" width="740" height="580" rx="16" fill="#E6F4F1" stroke="#0F766E" stroke-width="2" stroke-dasharray="10 7"/>
+<text x="870" y="62.0" font-size="20" fill="#0F766E" text-anchor="middle" font-weight="700">Software in U1 (8 kHz, 16 bit)</text>
+<rect x="30" y="240" width="130" height="160" rx="10" fill="#FDEFE6" stroke="#C2410C" stroke-width="2.5"/>
+<text x="95.0" y="314.0" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Phone</text>
+<text x="95.0" y="339.0" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">line</text>
+<rect x="220" y="110" width="220" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="330.0" y="142.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">U7 + U5B + ADC</text>
+<text x="330.0" y="166.8" font-size="15" fill="#5A6B69" text-anchor="middle">bridge R45, R46 takes</text>
+<text x="330.0" y="185.5" font-size="15" fill="#5A6B69" text-anchor="middle">out most of our voice</text>
+<rect x="220" y="440" width="220" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="330.0" y="482.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">DAC + U5A + U6</text>
+<text x="330.0" y="506.1" font-size="15" fill="#5A6B69" text-anchor="middle">numbers to line voice</text>
+<rect x="530" y="110" width="150" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="605.0" y="152.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Subtract</text>
+<text x="605.0" y="176.1" font-size="15" fill="#5A6B69" text-anchor="middle">minus echo copy</text>
+<rect x="750" y="110" width="190" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="845.0" y="142.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Echo suppressor</text>
+<text x="845.0" y="166.8" font-size="15" fill="#5A6B69" text-anchor="middle">only when you</text>
+<text x="845.0" y="185.5" font-size="15" fill="#5A6B69" text-anchor="middle">talk alone</text>
+<rect x="1010" y="110" width="190" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1105.0" y="152.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Gain + limiter</text>
+<text x="1105.0" y="176.1" font-size="15" fill="#5A6B69" text-anchor="middle">LINE_RX_DIG_DB</text>
+<rect x="530" y="270" width="220" height="100" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="640.0" y="307.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Echo filter</text>
+<text x="640.0" y="331.8" font-size="15" fill="#5A6B69" text-anchor="middle">512 taps = 64 ms,</text>
+<text x="640.0" y="350.5" font-size="15" fill="#5A6B69" text-anchor="middle">learns the line</text>
+<rect x="820" y="270" width="200" height="100" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="920.0" y="307.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Tone detector</text>
+<text x="920.0" y="331.8" font-size="15" fill="#5A6B69" text-anchor="middle">busy tone:</text>
+<text x="920.0" y="350.5" font-size="15" fill="#5A6B69" text-anchor="middle">hang up</text>
+<rect x="530" y="440" width="190" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="625.0" y="482.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Limiter + DTMF</text>
+<text x="625.0" y="506.1" font-size="15" fill="#5A6B69" text-anchor="middle">protects the line</text>
+<rect x="820" y="440" width="200" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="920.0" y="469.6" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Lost packet</text>
+<text x="920.0" y="494.6" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">repair</text>
+<text x="920.0" y="518.6" font-size="15" fill="#5A6B69" text-anchor="middle">(chip library)</text>
+<rect x="1330" y="240" width="230" height="160" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="1445.0" y="307.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">TalkBand B7</text>
+<text x="1445.0" y="331.8" font-size="15" fill="#5A6B69" text-anchor="middle">Bluetooth voice link</text>
+<text x="1445.0" y="350.5" font-size="15" fill="#5A6B69" text-anchor="middle">(HFP, CVSD)</text>
+<path d="M160,280 L190,280 L190,155 L220,155" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M440,155 L530,155" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M680,155 L750,155" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M940,155 L1010,155" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M1200,155 L1290,155 L1290,280 L1330,280" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<path d="M1330,360 L1290,360 L1290,485 L1020,485" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<path d="M820,485 L720,485" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M530,485 L440,485" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M220,485 L190,485 L190,360 L160,360" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M625,440 L625,370" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="640" y="412.0" font-size="16" fill="#0F766E" text-anchor="start">what we send</text>
+<path d="M605,270 L605,200" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="618" y="242.0" font-size="16" fill="#0F766E" text-anchor="start">echo copy</text>
+<path d="M715,155 L715,225 L920,225" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+<path d="M920,225 L920,270" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M330,440 L330,200" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)" stroke-dasharray="8 6"/>
+<text x="342" y="325.0" font-size="16" fill="#C2410C" text-anchor="start">rest of the echo</text>
+</svg>

@@ -1,0 +1,15 @@
+import os
+from building import *
+
+cwd = GetCurrentDir()
+
+src = Glob('./*.c')
+path =  [cwd, 
+         os.path.join(os.environ['SIFLI_SDK'], 'customer/boards/include')]
+
+group = DefineGroup('Drivers', src, depend = ['BSP_USING_BOARD_B7_BRIDGE'], CPPPATH = path)
+
+if GetDepend('BSP_USING_BOARD_B7_BRIDGE'):
+    group = group + SConscript(os.path.join(os.environ['SIFLI_SDK'], 'customer/boards/sf32lb52-core_base/SConscript.base'), variant_dir="base", duplicate=0)
+
+Return('group')
