@@ -1,0 +1,22 @@
+{
+  "name": "com.wickfall.client",
+  "version": "0.10.0",
+  "displayName": "Wickfall Client",
+  "description": "Connects a Unity game to a Wickfall coordinator and its match servers.",
+  "unity": "2021.3",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.1"
+  },
+  "samples": [
+    {
+      "displayName": "Playable demo",
+      "description": "A complete match with a plain debug interface. Add WickfallDemo to an empty scene and press Play.",
+      "path": "Samples~/Demo"
+    },
+    {
+      "displayName": "Steam login",
+      "description": "Logs in with Steam instead of a saved token. Needs Steamworks.NET.",
+      "path": "Samples~/Steam"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  global: wickfall_offline_*;
+  local: *;
+};

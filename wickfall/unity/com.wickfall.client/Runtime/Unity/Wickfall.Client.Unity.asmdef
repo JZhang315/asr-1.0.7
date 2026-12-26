@@ -1,0 +1,7 @@
+{
+  "name": "Wickfall.Client.Unity",
+  "rootNamespace": "Wickfall",
+  "references": ["Wickfall.Client"],
+  "excludePlatforms": ["WebGL"],
+  "autoReferenced": true
+}

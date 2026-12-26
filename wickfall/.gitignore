@@ -1,0 +1,7 @@
+build*/
+*.jsonl
+*.jsonl.new
+node_modules/
+monitor/dist/
+replays/
+backups/
