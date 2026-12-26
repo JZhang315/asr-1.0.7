@@ -11,6 +11,19 @@
 #define PIN_KEY             IO_PORTB_01     /* low = pressed; 8 s low also resets the chip (build.sh) */
 #define PIN_VOICE_SUPPLY    IO_PORTA_00     /* high = 3.3 V for the voice amplifier U5 */
 
+/* Caller number. The telephone company must send it ("caller ID") */
+#define CID_ENABLE          1               /* 0 = off: the headset rings at once, saves about 1 mA */
+#define CID_WAIT_MS         5500            /* longest wait for the number before the headset rings */
+#define CID_RX_GAIN         10              /* input gain while waiting for the number, 0..14 */
+#define PIN_CID_SUPPLY      IO_PORTA_10     /* high = 3.3 V for the amplifier U9 */
+
+/* Remembered numbers. Redial on the headset, or two short presses on the button, calls the newest number.
+   The number of a caller is sometimes not complete for calling back: then set the prefix here. */
+#define CALLBACK_PREFIX     ""              /* before the number of a caller. USA long distance: "1", China other city: "0" */
+#define CALLBACK_PREFIX_LEN 10              /* only for numbers with at least so many digits */
+#define INTL_PREFIX         "00"            /* instead of "+". USA: "011" */
+#define LINE_PREFIX         ""              /* before every number from the headset or the list, for example "0" or "9" behind an office exchange */
+
 /* Levels. Set on real hardware: see README, "Set the levels" */
 #define LINE_RX_GAIN        2               /* line -> chip input gain, 0..14: must not clip on our own voice */
 #define LINE_RX_DIG_DB      6.0f            /* line -> headset after the echo canceller */

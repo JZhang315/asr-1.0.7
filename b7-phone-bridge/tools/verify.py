@@ -2,7 +2,7 @@
 import pcbnew,re,math,sys,os
 from design import *
 K=os.environ.get('B7_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','kicad'); b=pcbnew.LoadBoard(f'{K}/{NAME}.kicad_pcb')
-t=open('/tmp/b7.net').read(); sch={}
+t=open(K+'/netlist.net').read(); sch={}
 for blk in re.split(r'\(net \(code',t)[1:]:
     n=re.search(r'\(name "([^"]*)"',blk)[1]
     for r,p in re.findall(r'\(node \(ref "([^"]*)"\) \(pin "([^"]*)"',blk): sch[(r,p)]='' if n.startswith('unconnected') else n

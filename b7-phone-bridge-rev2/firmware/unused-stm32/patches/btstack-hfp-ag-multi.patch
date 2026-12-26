@@ -1,0 +1,281 @@
+diff --git a/src/classic/hfp.c b/src/classic/hfp.c
+index d3f8f19..109e981 100644
+--- a/src/classic/hfp.c
++++ b/src/classic/hfp.c
+@@ -864,6 +864,17 @@ static int hfp_handle_failed_sco_connection(uint8_t status){
+     return 1;
+ }
+ 
++// b7: voice link filter
++static bool (*hfp_audio_filter)(hci_con_handle_t acl_handle);
++
++void hfp_set_audio_filter(bool (*audio_allowed)(hci_con_handle_t acl_handle)){
++    hfp_audio_filter = audio_allowed;
++}
++
++bool hfp_audio_allowed(const hfp_connection_t * hfp_connection){
++    return (hfp_audio_filter == NULL) || (*hfp_audio_filter)(hfp_connection->acl_handle);
++}
++
+ void hfp_handle_hci_event(uint8_t packet_type, uint16_t channel, uint8_t *packet, uint16_t size){
+     UNUSED(packet_type);
+     UNUSED(channel);    // ok: no channel
+@@ -894,6 +905,8 @@ void hfp_handle_hci_event(uint8_t packet_type, uint16_t channel, uint8_t *packet
+                         hfp_connection = get_hfp_connection_context_for_bd_addr(event_addr, HFP_ROLE_AG);
+                     }
+                     if (hfp_connection == NULL) break;
++                    // b7: hci.c declines this request too (see gap_register_classic_connection_filter)
++                    if (hfp_audio_allowed(hfp_connection) == false) break;
+                     if (hci_event_connection_request_get_link_type(packet) == 2){
+                         hfp_connection->accept_sco = 2;
+                     } else {
+diff --git a/src/classic/hfp.h b/src/classic/hfp.h
+index 18e169d..2c47daa 100644
+--- a/src/classic/hfp.h
++++ b/src/classic/hfp.h
+@@ -787,6 +787,10 @@ typedef struct hfp_connection {
+     hci_con_handle_t nxp_stop_audio_handle;
+ #endif
+     btstack_timer_source_t command_timer;
++
++    // b7: what this headset is told about the call (only used with hfp_ag_register_call_control)
++    uint8_t cc_call;
++    uint8_t cc_callsetup;
+ } hfp_connection_t;
+ 
+ /**
+@@ -841,6 +845,10 @@ void hfp_finalize_connection_context(hfp_connection_t * hfp_connection);
+ void hfp_emit_sco_connection_established(hfp_connection_t *hfp_connection, uint8_t status, uint8_t negotiated_codec,
+                                          uint16_t rx_packet_length, uint16_t tx_packet_length);
+ 
++// b7: decide if a headset may open the voice link itself. NULL = always
++void hfp_set_audio_filter(bool (*audio_allowed)(hci_con_handle_t acl_handle));
++bool hfp_audio_allowed(const hfp_connection_t * hfp_connection);
++
+ void hfp_set_ag_callback(btstack_packet_handler_t callback);
+ void hfp_set_ag_rfcomm_packet_handler(btstack_packet_handler_t handler);
+ 
+diff --git a/src/classic/hfp_ag.c b/src/classic/hfp_ag.c
+index 7aad458..f0a0820 100644
+--- a/src/classic/hfp_ag.c
++++ b/src/classic/hfp_ag.c
+@@ -130,6 +130,19 @@ static uint8_t hfp_ag_apple_features;
+ 
+ 
+ // code
++// b7: call control per headset, see hfp_ag.h
++static const hfp_ag_call_control_t * hfp_ag_call_control;
++static char hfp_ag_cc_number[32];
++static uint8_t hfp_ag_cc_number_type;
++
++static uint8_t hfp_ag_indicator_status(const hfp_connection_t * hfp_connection, int index){
++    if (hfp_ag_call_control != NULL){
++        if (strcmp(hfp_ag_ag_indicators[index].name, "call") == 0) return hfp_connection->cc_call;
++        if (strcmp(hfp_ag_ag_indicators[index].name, "callsetup") == 0) return hfp_connection->cc_callsetup;
++    }
++    return hfp_ag_ag_indicators[index].status;
++}
++
+ static int hfp_ag_get_ag_indicators_nr(hfp_connection_t * hfp_connection){
+     if (hfp_connection->ag_indicators_nr != hfp_ag_ag_indicators_nr){
+         hfp_connection->ag_indicators_nr = hfp_ag_ag_indicators_nr;
+@@ -240,7 +253,8 @@ static int hfp_ag_send_no_carrier(uint16_t cid){
+ static int hfp_ag_send_clip(uint16_t cid){
+     char buffer[50];
+     btstack_snprintf_best_effort(buffer, sizeof(buffer), "\r\n%s: \"%s\",%u\r\n", HFP_ENABLE_CLIP,
+-             hfp_gsm_clip_number(), hfp_gsm_clip_type());
++             (hfp_ag_call_control != NULL) ? hfp_ag_cc_number : hfp_gsm_clip_number(),
++             (hfp_ag_call_control != NULL) ? hfp_ag_cc_number_type : hfp_gsm_clip_type());
+     return send_str_over_rfcomm(cid, buffer);
+ }
+ 
+@@ -372,12 +386,12 @@ static int hfp_ag_join_hf_indicators_initial_status(char * buffer, int buffer_si
+     return offset;
+ }
+ 
+-static int hfp_ag_join_ag_indicators_status(char * buffer, int buffer_size){
++static int hfp_ag_join_ag_indicators_status(const hfp_connection_t * hfp_connection, char * buffer, int buffer_size){
+     if (buffer_size < (hfp_ag_ag_indicators_nr * 4)) return -1; // three digits and comma/NUL
+     int offset = 0;
+     for (int i = 0; i < hfp_ag_ag_indicators_nr; i++){
+         offset += btstack_snprintf_assert_complete(buffer + offset, buffer_size - offset, "%s%u", i == 0 ? "" : ",",
+-                           (unsigned int) hfp_ag_ag_indicators[i].status);
++                           (unsigned int) hfp_ag_indicator_status(hfp_connection, i));
+     }
+     return offset;
+ }
+@@ -434,12 +448,13 @@ static void hfp_ag_send_retrieve_indicators_cmd_via_generator(uint16_t cid, hfp_
+                                   hfp_ag_store_ag_indicators_cmd_segment);
+ }
+ 
+-static int hfp_ag_send_retrieve_indicators_status_cmd(uint16_t cid){
++static int hfp_ag_send_retrieve_indicators_status_cmd(const hfp_connection_t * hfp_connection){
++    uint16_t cid = hfp_connection->rfcomm_cid;
+     // Each uint8_t status needs at most three digits plus a comma.
+     char buffer[HFP_MAX_NUM_INDICATORS * 4u + sizeof("\r\n" HFP_AG_INDICATOR ":\r\n\r\nOK\r\n")];
+     const int size = sizeof(buffer);
+     int offset = btstack_snprintf_assert_complete(buffer, size, "\r\n%s:", HFP_AG_INDICATOR);
+-    int len = hfp_ag_join_ag_indicators_status(buffer+offset, size-offset-9);
++    int len = hfp_ag_join_ag_indicators_status(hfp_connection, buffer+offset, size-offset-9);
+     if (len < 0) return hfp_ag_send_error(cid);
+     offset += len;
+     offset += btstack_snprintf_assert_complete(buffer+offset, size-offset, "\r\n\r\nOK\r\n");
+@@ -657,6 +672,11 @@ static int codecs_exchange_state_machine(hfp_connection_t * hfp_connection){
+         
+         case HFP_CMD_TRIGGER_CODEC_CONNECTION_SETUP:
+             hfp_connection->command = HFP_CMD_NONE;
++            // b7: only the headset that has the call may open the voice link
++            if (hfp_audio_allowed(hfp_connection) == false){
++                hfp_ag_send_error(hfp_connection->rfcomm_cid);
++                return 1;
++            }
+             hfp_connection->codecs_state = HFP_CODECS_RECEIVED_TRIGGER_CODEC_EXCHANGE;
+             hfp_connection->establish_audio_connection = 1;
+             hfp_connection->sco_for_msbc_failed = 0;
+@@ -761,7 +781,7 @@ static int hfp_ag_run_for_context_service_level_connection(hfp_connection_t * hf
+             if (hfp_connection->state != HFP_W4_RETRIEVE_AG_INDICATORS_STATUS) break;
+             hfp_connection->state = HFP_W4_ENABLE_AG_INDICATORS_STATUS_UPDATE;
+             hfp_connection->command = HFP_CMD_NONE;
+-            hfp_ag_send_retrieve_indicators_status_cmd(hfp_connection->rfcomm_cid);
++            hfp_ag_send_retrieve_indicators_status_cmd(hfp_connection);
+             return 1;
+ 
+         case HFP_CMD_ENABLE_AG_INDICATOR_STATUS_UPDATE:
+@@ -1809,6 +1829,15 @@ static void hfp_ag_handle_reject_outgoing_call(void){
+ // hfp_connection is used to identify originating HF
+ static void hfp_ag_call_sm(hfp_ag_call_event_t event, hfp_connection_t * hfp_connection){
+ 
++    // b7: the application decides, per headset
++    if (hfp_ag_call_control != NULL){
++        if (hfp_connection != NULL){
++            const char * number = (event == HFP_AG_OUTGOING_CALL_INITIATED_BY_HF) ? (const char *) &hfp_connection->line_buffer[3] : NULL;
++            (*hfp_ag_call_control->call_event)(event, hfp_connection->acl_handle, number);
++        }
++        return;
++    }
++
+     // allow to intercept call statemachine events
+     if (hfp_ag_custom_call_sm_handler != NULL){
+         bool handle_event = (*hfp_ag_custom_call_sm_handler)(event);
+@@ -2338,6 +2367,19 @@ static void hfp_ag_send_call_status(hfp_connection_t * hfp_connection, int call_
+ 
+ // sends pending command, returns if command was sent
+ static int hfp_ag_send_commands(hfp_connection_t *hfp_connection){
++    if ((hfp_ag_call_control != NULL) && hfp_connection->send_status_of_current_calls){
++        // b7: at most one call, as this headset sees it
++        char call[60];
++        char buffer[80];
++        hfp_connection->send_status_of_current_calls = 0;
++        hfp_ag_queue_ok(hfp_connection);
++        if ((*hfp_ag_call_control->current_call)(hfp_connection->acl_handle, call, sizeof(call))){
++            btstack_snprintf_best_effort(buffer, sizeof(buffer), "\r\n%s: %s\r\n", HFP_LIST_CURRENT_CALLS, call);
++            send_str_over_rfcomm(hfp_connection->rfcomm_cid, buffer);
++            return 1;
++        }
++    }
++
+     if (hfp_connection->send_status_of_current_calls){
+         if (hfp_connection->next_call_index < hfp_gsm_get_number_of_calls()){
+             hfp_connection->next_call_index++;
+@@ -2401,7 +2443,9 @@ static int hfp_ag_send_commands(hfp_connection_t *hfp_connection){
+         for (i=0;i<hfp_connection->ag_indicators_nr;i++){
+             if (get_bit(hfp_connection->ag_indicators_status_update_bitmap, i)){
+                 hfp_connection->ag_indicators_status_update_bitmap = store_bit(hfp_connection->ag_indicators_status_update_bitmap, i, 0);
+-                hfp_ag_send_transfer_ag_indicators_status_cmd(hfp_connection->rfcomm_cid, &hfp_ag_ag_indicators[i]);
++                hfp_ag_indicator_t indicator = hfp_ag_ag_indicators[i];
++                indicator.status = hfp_ag_indicator_status(hfp_connection, i);
++                hfp_ag_send_transfer_ag_indicators_status_cmd(hfp_connection->rfcomm_cid, &indicator);
+                 return 1;
+             }
+         }
+@@ -2450,7 +2494,7 @@ static int hfp_ag_send_commands(hfp_connection_t *hfp_connection){
+     
+     if (hfp_connection->send_ag_status_indicators){
+         hfp_connection->send_ag_status_indicators = 0;
+-        hfp_ag_send_retrieve_indicators_status_cmd(hfp_connection->rfcomm_cid);
++        hfp_ag_send_retrieve_indicators_status_cmd(hfp_connection);
+         return 1;
+     }
+ 
+@@ -2965,6 +3009,48 @@ void hfp_ag_init(uint8_t rfcomm_channel_nr){
+     hfp_set_ag_callback(hfp_ag_hci_event_handler);
+ }
+ 
++void hfp_ag_register_call_control(const hfp_ag_call_control_t * call_control){
++    hfp_ag_call_control = call_control;
++}
++
++uint8_t hfp_ag_set_call_indicators(hci_con_handle_t acl_handle, uint8_t call, uint8_t callsetup){
++    hfp_connection_t * hfp_connection = get_hfp_ag_connection_context_for_acl_handle(acl_handle);
++    if (!hfp_connection){
++        return ERROR_CODE_UNKNOWN_CONNECTION_IDENTIFIER;
++    }
++    if (hfp_connection->cc_call != call){
++        hfp_connection->cc_call = call;
++        hfp_connection->ag_indicators_status_update_bitmap = store_bit(hfp_connection->ag_indicators_status_update_bitmap, get_ag_indicator_index_for_name("call"), 1);
++    }
++    if (hfp_connection->cc_callsetup != callsetup){
++        hfp_connection->cc_callsetup = callsetup;
++        hfp_connection->ag_indicators_status_update_bitmap = store_bit(hfp_connection->ag_indicators_status_update_bitmap, get_ag_indicator_index_for_name("callsetup"), 1);
++    }
++    if (callsetup != 1){
++        // a RING that is still waiting must not be sent any more
++        hfp_connection->ag_ring = 0;
++        hfp_connection->ag_send_clip = 0;
++    }
++    hfp_ag_run_for_context(hfp_connection);
++    return ERROR_CODE_SUCCESS;
++}
++
++uint8_t hfp_ag_send_ring_and_clip(hci_con_handle_t acl_handle, uint8_t type, const char * number){
++    hfp_connection_t * hfp_connection = get_hfp_ag_connection_context_for_acl_handle(acl_handle);
++    if (!hfp_connection){
++        return ERROR_CODE_UNKNOWN_CONNECTION_IDENTIFIER;
++    }
++    hfp_connection->ag_ring = 1;
++    hfp_connection->ag_send_clip = 0;
++    if (number != NULL){
++        btstack_strcpy(hfp_ag_cc_number, sizeof(hfp_ag_cc_number), number);
++        hfp_ag_cc_number_type = type;
++        hfp_connection->ag_send_clip = hfp_connection->clip_enabled;
++    }
++    hfp_ag_run_for_context(hfp_connection);
++    return ERROR_CODE_SUCCESS;
++}
++
+ void hfp_ag_deinit(void){
+     hfp_deinit();
+     hfp_gsm_deinit();
+diff --git a/src/classic/hfp_ag.h b/src/classic/hfp_ag.h
+index 34b5a9c..512a6ec 100644
+--- a/src/classic/hfp_ag.h
++++ b/src/classic/hfp_ag.h
+@@ -557,6 +557,28 @@ hfp_ag_indicator_t * hfp_ag_get_ag_indicators(hfp_connection_t * hfp_connection)
+ // @return true to process even as normal, false to cause HFP AG to ignore event
+ void hfp_ag_register_custom_call_sm_handler(bool (*handler)(hfp_ag_call_event_t event));
+ 
++/*
++ * b7: call control per headset.
++ * hfp_ag has one call state for all headsets: a reject on one headset ends the ringing of all, and a headset that lost
++ * the race for a call is not told that the call is gone. With this interface the application keeps the state itself.
++ * hfp_ag still does the service level connection, the codec negotiation, the voice link and the AT commands.
++ */
++typedef struct {
++    // ATA, AT+CHUP, ATD, AT+BLDN, AT+CHLD. number is only set for ATD.
++    // The application must reply with hfp_ag_send_command_result_code to ATA, ATD and AT+BLDN; the others are already answered.
++    void (*call_event)(hfp_ag_call_event_t event, hci_con_handle_t acl_handle, const char * number);
++    // text of the +CLCC line for this headset, without line ends. Return false: no call
++    bool (*current_call)(hci_con_handle_t acl_handle, char * buffer, uint16_t size);
++} hfp_ag_call_control_t;
++
++void hfp_ag_register_call_control(const hfp_ag_call_control_t * call_control);
++
++/* b7: set the "call" and "callsetup" indicators of one headset; changes are sent, "call" first */
++uint8_t hfp_ag_set_call_indicators(hci_con_handle_t acl_handle, uint8_t call, uint8_t callsetup);
++
++/* b7: send RING, and +CLIP if a number is given and the headset has asked for it. The number is the same for all headsets. */
++uint8_t hfp_ag_send_ring_and_clip(hci_con_handle_t acl_handle, uint8_t type, const char * number);
++
+ #ifdef ENABLE_TESTING_SUPPORT
+ bool test_hfp_ag_vra_state_machine(hfp_connection_t * hfp_connection, hfp_ag_vra_event_type_t event);
+ #endif

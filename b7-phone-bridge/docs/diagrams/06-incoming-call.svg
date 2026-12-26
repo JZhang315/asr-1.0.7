@@ -14,11 +14,11 @@
 <path d="M220,150 L700,150" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
 <text x="460.0" y="140.0" font-size="18" fill="#C2410C" text-anchor="middle">ring voltage (20-50 Hz)</text>
 <rect x="530" y="176" width="340" height="44" rx="8" fill="#F3F6F5" stroke="#D5DEDC" stroke-width="1.5"/>
-<text x="700" y="205.0" font-size="16" fill="#1B2B2A" text-anchor="middle">counts pulses: is it a real ring?</text>
+<text x="700" y="205.0" font-size="16" fill="#1B2B2A" text-anchor="middle">counts pulses, waits for the number</text>
 <path d="M700,265 L1180,265" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
 <text x="940.0" y="255.0" font-size="18" fill="#6D3FC0" text-anchor="middle">+CIEV: 3,1  (incoming call)</text>
 <path d="M700,315 L1180,315" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
-<text x="940.0" y="305.0" font-size="18" fill="#6D3FC0" text-anchor="middle">RING, again every 3 s</text>
+<text x="940.0" y="305.0" font-size="18" fill="#6D3FC0" text-anchor="middle">RING, +CLIP: &quot;number&quot;  (every 3 s)</text>
 <rect x="1010" y="341" width="340" height="44" rx="8" fill="#F3F6F5" stroke="#D5DEDC" stroke-width="1.5"/>
 <text x="1180" y="370.0" font-size="16" fill="#1B2B2A" text-anchor="middle">B7 rings</text>
 <path d="M1180,430 L700,430" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>

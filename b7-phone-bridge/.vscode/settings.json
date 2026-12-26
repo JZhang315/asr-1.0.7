@@ -1,0 +1,8 @@
+{
+  "C_Cpp.errorSquiggles": "enabledIfIncludesResolve",
+  "files.associations": { "*.h": "c" },
+  "files.watcherExclude": { "**/firmware/dev-env/**": true },
+  "search.exclude": { "**/firmware/dev-env/**": true, "**/manufacturing/gerber/**": true },
+  "editor.tabSize": 4,
+  "editor.insertSpaces": true
+}

@@ -22,17 +22,19 @@ def box(name,left,right,w,ref='U'):
             for k,n in enumerate(nums): o+=f'(pin {ty} line (at {x} {y} {a}) (length 2.54){" hide" if k else ""} (name "{nm}" (effects (font (size 1.27 1.27)))) (number "{n}" (effects (font (size 1.27 1.27)))))'
     return o+'))'
 io=lambda n,s,t='bidirectional':([n],s,t)
-BTM=box('AC6956C',[([31],'VDDIO 3.3V out','power_out'),([9],'LDO_IN charger 5V','passive'),([10],'VBAT','power_in'),([11],'BT_AVDD 1.3V out','passive'),io(1,'VCOM','passive'),None,io(23,'USBDM'),io(24,'USBDP'),None,io(26,'PA9'),io(27,'PA1'),io(28,'PA0'),io(20,'PC4'),io(14,'PB1')],
- [io(16,'BT_RF','passive'),io(17,'BT_OSCI','passive'),io(18,'BT_OSCO','passive'),None,io(2,'DACL','output'),io(3,'DACR','output'),io(30,'MIC','input'),None,([4,5,6,7,8,12,13,15,19,21,22,25,29],'unused GPIO','passive'),None,([32],'DACVSS','passive'),([33],'GND','passive')],15.24)
+BTM=box('AC6956C',[([31],'VDDIO 3.3V out','power_out'),([9],'LDO_IN charger 5V','passive'),([10],'VBAT','power_in'),([11],'BT_AVDD 1.3V out','passive'),io(1,'VCOM','passive'),None,io(23,'USBDM'),io(24,'USBDP'),None,io(26,'PA9'),io(27,'PA1'),io(28,'PA0'),io(25,'PA10'),io(20,'PC4'),io(14,'PB1')],
+ [io(16,'BT_RF','passive'),io(17,'BT_OSCI','passive'),io(18,'BT_OSCO','passive'),None,io(2,'DACL','output'),io(3,'DACR','output'),io(30,'MIC','input'),None,([4,5,6,7,8,12,13,15,19,21,22,29],'unused GPIO','passive'),None,([32],'DACVSS','passive'),([33],'GND','passive')],15.24)
 COD=box('LMV358',[io(3,'INA+','input'),io(2,'INA-','input'),None,io(5,'INB+','input'),io(6,'INB-','input')],[io(1,'OUTA','output'),None,io(7,'OUTB','output'),io(8,'V+','power_in'),io(4,'V-','power_in')],7.62)
 PRT=box('XB5353A',[io(3,'VDD','power_in'),io(2,'GND (cell -)','passive'),io(1,'VT','passive')],[([4,5],'VM (out -)','passive')],10.16)
+ONE=box('LMV321',[io(1,'IN+','input'),io(3,'IN-','input'),io(2,'V-','power_in')],[io(5,'V+','power_in'),io(4,'OUT','output')],7.62)
+DIO=box('BAV99DW',[io(6,'AC1','passive'),io(2,'C1','passive'),io(1,'A1','passive')],[io(3,'AC2','passive'),io(5,'C2','passive'),io(4,'A2','passive')],7.62,'D')
 AEB=box('Antenna_IFA',[io(1,'FEED','passive'),io(2,'GND','passive')],[],5.08,'AE')
 mos=load('Relay_SolidState','TLP175A').replace('TLP175A','PhotoMOS')
 for a,b in(('3','2'),('4','3'),('6','4')): mos=mos.replace(f'(number "{a}"',f'(number "{b}"',1)
 op=load('Isolator','LTV-357T').replace('LTV-357T','Opto')
 tr=load('Device','Transformer_1P_1S').replace('Transformer_1P_1S','LineTransformer')
 for a,b in(('4','6'),('3','4'),('2','3')): tr=tr.replace(f'(number "{a}"',f'(number "{b}"',1)
-LOCAL={'AC6956C':BTM,'LMV358':COD,'Antenna_IFA':AEB,'PhotoMOS':mos,'Opto':op,'XB5353A':PRT}
+LOCAL={'AC6956C':BTM,'LMV358':COD,'Antenna_IFA':AEB,'PhotoMOS':mos,'Opto':op,'XB5353A':PRT,'LMV321':ONE,'BAV99DW':DIO}
 def symdef(s):
     l,n=s.split(':'); return LOCAL[n] if l=='local' else load(l,n)
 def pins(d): return [(float(a),float(b),int(c),n) for a,b,c,n in re.findall(r'\(pin \w+ \w+ \(at ([-\d.]+) ([-\d.]+) (\d+)\).*?\(number "([^"]*)"',d,re.S)]
@@ -114,10 +116,10 @@ def main():
     def rect(x1,y1,x2,y2,k): o.append(f'(rectangle (start {f(x1*G)} {f(y1*G)}) (end {f(x2*G)} {f(y2*G)}) (stroke (width 0.2) (type dash)) (fill (type none)) (uuid {uid("r"+k)}))')
     rect(8,7,69.5,35,'a'); txt('1. TELEPHONE LINE SIDE - dangerous voltage, isolated from USB',9,6.6,2)
     rect(71.5,7,161,38,'b'); txt('Bridge R45, R46, C48: separates the two voice directions',12,31.3,1.5); txt('2. VOICE BY LIGHT: U5A drives the LED of U6 (to line), U5B amplifies U7 (from line)',72,6.6,2)
-    rect(8,41,116,98,'c'); txt('3. BLUETOOTH CHIP (no module, no Wi-Fi): plays the phone (HFP gateway) for the TalkBand B7',9,40.6,2)
+    rect(8,41,116,100,'c'); txt('CALLER NUMBER: hears the line while it is not taken. C49 and C50 are safety capacitors across the isolation gap',11,87.3,1.5); txt('3. BLUETOOTH CHIP (no module, no Wi-Fi): plays the phone (HFP gateway) for the TalkBand B7',9,40.6,2)
     rect(118,41,161,98,'e'); txt('4. USB-C 5 V, LITHIUM BATTERY, CHARGING AND PROTECTION',119,40.6,2)
     lib=''.join((d.replace(f'(symbol "{k.split(":")[1]}"',f'(symbol "{("b7-local" if k.startswith("local:") else k.split(":")[0])}:{k.split(":")[1]}"',1)) for k,d in defs.items())
-    sch=f'(kicad_sch (version 20230121) (generator eeschema) (uuid {ROOT}) (paper "A3") (title_block (title "Wired telephone to HUAWEI TalkBand B7 Bluetooth bridge") (date "2026-12-25") (rev "H")) (lib_symbols {lib})\n'+'\n'.join(o)+'\n(sheet_instances (path "/" (page "1"))))\n'
+    sch=f'(kicad_sch (version 20230121) (generator eeschema) (uuid {ROOT}) (paper "A3") (title_block (title "Wired telephone to HUAWEI TalkBand B7 Bluetooth bridge") (date "2026-12-25") (rev "I")) (lib_symbols {lib})\n'+'\n'.join(o)+'\n(sheet_instances (path "/" (page "1"))))\n'
     open(f'{OUT}/{NAME}.kicad_sch','w').write(sch)
     open(f'{OUT}/b7-local.kicad_sym','w').write('(kicad_symbol_lib (version 20220914) (generator b7gen)\n'+'\n'.join(LOCAL.values())+')\n')
     open(f'{OUT}/sym-lib-table','w').write('(sym_lib_table (version 7)\n (lib (name "b7-local")(type "KiCad")(uri "${KIPRJMOD}/b7-local.kicad_sym")(options "")(descr ""))\n)\n')

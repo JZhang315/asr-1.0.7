@@ -8,13 +8,17 @@
 | U5 | LMV358, op-amp | `U5_LMV358.pdf` (Texas Instruments) |
 | U6, U7 | EL357N-B, optocoupler | `U6-U7_EL357N-G.pdf` (Everlight). Rank B: 130 to 260 % |
 | U8 | XB5353A, battery protection | `U8_XB5353A.pdf` (XySemi, revision 0.1) |
+| U9 | LMV321, op-amp | `U5_LMV358.pdf` (the same document of Texas Instruments) |
 | K1 | AQY214S, solid-state relay | `K1_AQY214S.pdf` (Panasonic). Isolation 1500 V |
 | **Diodes, transistor, fuse** | | |
 | D1 | P3100SCLRP, surge protector | `D1_P3100SC.pdf` (Littelfuse) |
+| D6 | BAV99DW, double diodes | `D6_BAV99DW.pdf` (Diodes Inc.) |
 | D2 | SMF18A, clamp diode | `D2_SMF18A.pdf` (SMF series, one possible maker) |
 | BR1 | MB6S, bridge | `BR1_MB6S.pdf` (onsemi) |
 | Q1 | BCX56, transistor | `Q1_BCX56.pdf` (Diodes Inc. BCX5616Q, one possible maker) |
 | RT1 | TRF250-120, resettable fuse | `RT1_TRF250.pdf` (Littelfuse, telecom series) |
+| **Safety capacitors** | | |
+| C49, C50 | GA352QR7GF471KW01L, 470 pF, X1/Y2 | `C49-C50_GA352.pdf` (Murata). Use only class X1/Y2 or better |
 | **Connectors, button, crystal, antenna** | | |
 | J1 | RJ11 socket | `J1_DS1133.pdf` (Connfly, DS1133 series) |
 | J2 | USB-C socket TYPE-C-31-M-12 | `J2_TYPE-C-31-M-12.pdf` (HRO) |

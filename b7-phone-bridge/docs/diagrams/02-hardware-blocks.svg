@@ -41,6 +41,9 @@
 <rect x="735" y="250" width="130" height="80" rx="10" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
 <text x="800.0" y="287.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">U4</text>
 <text x="800.0" y="311.1" font-size="15" fill="#5A6B69" text-anchor="middle">ring detect</text>
+<rect x="735" y="470" width="130" height="80" rx="10" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<text x="800.0" y="507.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">C49, C50</text>
+<text x="800.0" y="531.1" font-size="15" fill="#5A6B69" text-anchor="middle">caller number</text>
 <rect x="735" y="590" width="130" height="80" rx="10" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
 <text x="800.0" y="627.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">U7</text>
 <text x="800.0" y="651.1" font-size="15" fill="#5A6B69" text-anchor="middle">voice in</text>
@@ -117,4 +120,7 @@
 <path d="M1505,820 L1505,850 L1290,850" fill="none" stroke="#0F766E" stroke-width="2.5"/>
 <path d="M1290,850 L1290,820" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
 <text x="1398" y="843.0" font-size="15" fill="#0F766E" text-anchor="middle">5 V, R42, C47</text>
+<path d="M330,200 L330,225 L490,225 L490,440 L725,440 L725,500 L735,500" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M865,510 L895,510 L895,560 L1180,560" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="1035" y="550.0" font-size="15" fill="#0F766E" text-anchor="middle">U9: caller number</text>
 </svg>

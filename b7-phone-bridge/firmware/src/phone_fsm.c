@@ -12,7 +12,9 @@
 #define DIAL_WAIT_MS    1200    /* wait for dial tone */
 #define KEY_MS          30
 #define KEY_LONG_MS     3000    /* let go after this: pair (only without a call) */
+#define KEY_SECOND_MS   400     /* two short presses: call the newest number */
 #define KEY_OFF_MS      6000    /* still held: switch off */
+#define CID_MISS_MAX    3       /* so many calls without a number: do not wait for it any more */
 #define CONT_TONE_MS    20000   /* dial tone for this long: nobody is there */
 
 static void led(phone_fsm_t *f)
@@ -47,6 +49,18 @@ static void release(phone_fsm_t *f)
     go(f, PH_RELEASE);
     f->op->call(PH_CALL_NONE);
     f->op->audio(false);
+}
+
+static void tell(phone_fsm_t *f)
+{
+    f->told = true;
+    f->op->call(PH_CALL_INCOMING);
+}
+
+void ph_caller(phone_fsm_t *f, bool known)
+{
+    f->caller = known;
+    if (known) f->cid_miss = 0;
 }
 
 void ph_init(phone_fsm_t *f, const ph_ops_t *op)
@@ -99,7 +113,7 @@ void ph_headset(phone_fsm_t *f, bool connected)
     if (connected)
     {
         f->pairing = false;
-        if (f->st == PH_RINGING) f->op->call(PH_CALL_INCOMING);
+        if (f->st == PH_RINGING && f->told) f->op->call(PH_CALL_INCOMING);
         if (f->st == PH_ACTIVE)
         {
             f->op->call(PH_CALL_ACTIVE);
@@ -140,7 +154,15 @@ static void key_short(phone_fsm_t *f)
     {
     case PH_RINGING: ph_answer(f); break;
     case PH_ACTIVE:  release(f); break;
-    case PH_IDLE:    if (f->bt) off_hook(f, PH_CALL_ACTIVE); break;   /* move the wired-phone call to the headset */
+    case PH_IDLE:
+        if (!f->bt) break;
+        if (f->t_second)
+        {
+            f->t_second = 0;
+            f->op->redial();
+        }
+        else f->t_second = KEY_SECOND_MS;       /* one press or two? */
+        break;
     default: break;
     }
 }
@@ -181,6 +203,13 @@ void ph_tick(phone_fsm_t *f, uint16_t ring_edges, bool key_down)
         if (any) led(f);
     }
 
+    if (f->t_second && (f->st != PH_IDLE || !f->bt || f->good || f->edges + ring_edges > 1)) f->t_second = 0;   /* the line rings: forget the press */
+    if (f->t_second && !key_down)
+    {
+        f->t_second = f->t_second > TICK ? f->t_second - TICK : 0;
+        if (!f->t_second) off_hook(f, PH_CALL_ACTIVE);  /* only one press: move the call of the wired phone to the headset */
+    }
+
     /* ring frequency check */
     bool ring_now = false;
     f->edges += ring_edges;
@@ -199,11 +228,18 @@ void ph_tick(phone_fsm_t *f, uint16_t ring_edges, bool key_down)
         if (f->good >= 2)
         {
             go(f, PH_RINGING);
-            f->op->call(PH_CALL_INCOMING);
+            f->told = false;
+            if (f->caller || !f->cid_wait || f->cid_miss >= CID_MISS_MAX) tell(f);
         }
         break;
 
     case PH_RINGING:
+        /* the number comes between the first and the second ring: wait for it, but not longer than the second ring */
+        if (!f->told && (f->caller || f->t_state >= f->cid_wait || (ring_now && f->t_quiet >= 1200)))
+        {
+            if (!f->caller) f->cid_miss++;
+            tell(f);
+        }
         f->t_quiet = ring_now ? 0 : f->t_quiet + TICK;
         if (f->t_quiet >= RING_GAP_MS)      /* caller gave up, or the wired phone answered */
         {

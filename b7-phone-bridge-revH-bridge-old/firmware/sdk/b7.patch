@@ -1,0 +1,311 @@
+diff --git a/Makefile b/Makefile
+index bab9cf3..7f5060b 100644
+--- a/Makefile
++++ b/Makefile
+@@ -194,6 +194,7 @@ INCLUDES := \
+ 	-Iapps/common/third_party_profile/tuya_protocol/port \
+ 	-Iapps/common/third_party_profile/tuya_protocol/sdk/include \
+ 	-Iapps/common/third_party_profile/tuya_protocol/sdk/lib \
++	-Ib7 \
+ 	-Iapps/common/usb \
+ 	-Iapps/common/usb/device \
+ 	-Iapps/common/usb/host \
+@@ -212,6 +213,11 @@ INCLUDES := \
+ 
+ # 需要编译的 .c 文件
+ c_SRC_FILES := \
++	b7/b7_app.c \
++	b7/b7_audio.c \
++	b7/battery.c \
++	b7/line_dsp.c \
++	b7/phone_fsm.c \
+ 	apps/common/audio/audio_digital_vol.c \
+ 	apps/common/audio/audio_utils.c \
+ 	apps/common/audio/decode/audio_key_tone.c \
+@@ -890,6 +896,9 @@ clean:
+ 	$(QUITE) $(RM) $(OUT_ELF)
+ 	$(QUITE) $(RM) $(BUILD_DIR)
+ 
++# b7: the echo canceller needs speed, not small size
++$(BUILD_DIR)/b7/line_dsp.c.o: CFLAGS := $(subst -Oz,-O2,$(CFLAGS))
++
+ $(OUT_ELF): $(OBJS)
+ 	$(info +LINK $@)
+ ifeq ($(LINK_AT), 1)
+diff --git a/apps/soundbox/aec/br23/audio_aec_demo.c b/apps/soundbox/aec/br23/audio_aec_demo.c
+index 785bc1e..83e53c1 100644
+--- a/apps/soundbox/aec/br23/audio_aec_demo.c
++++ b/apps/soundbox/aec/br23/audio_aec_demo.c
+@@ -22,6 +22,7 @@
+ #include "media/audio_eq_drc_apply.h"
+ #include "circular_buf.h"
+ #include "debug.h"
++#include "b7_audio.h"
+ 
+ #if defined(TCFG_CVP_DEVELOP_ENABLE) && (TCFG_CVP_DEVELOP_ENABLE == 1)
+ 
+@@ -29,7 +30,7 @@
+ 
+ #define AEC_EXTERN_REFERENCE_ENABLE   0 /*是否使用外部取的参考dac数据*/
+ 
+-#define AEC_CLK				(160 * 1000000L)	/*模块运行时钟(MaxFre:240MHz)*/
++#define AEC_CLK				(240 * 1000000L)	/*模块运行时钟(MaxFre:240MHz)*/
+ #define AEC_FRAME_POINTS	256					/*AEC处理帧长，跟mic采样长度关联*/
+ #define AEC_FRAME_SIZE		(AEC_FRAME_POINTS << 1)
+ 
+@@ -186,8 +187,7 @@ static void sys_memory_trace(void)
+ static int audio_aec_run(s16 *in, s16 *inref, s16 *ref, s16 *out, u16 points)
+ {
+     int out_size = 0;
+-    putchar('.');
+-    memcpy(out, in, (points << 1));
++    b7_voice_from_line(in, ref, out, points);
+     //memcpy(out, inref, (points << 1));
+     out_size = points << 1;
+ #if AEC_UL_EQ_EN
+@@ -196,7 +196,7 @@ static int audio_aec_run(s16 *in, s16 *inref, s16 *ref, s16 *out, u16 points)
+         audio_eq_run(aec_hdl->ul_eq, out, out_size);
+     }
+ #endif/*AEC_UL_EQ_EN*/
+-    sys_memory_trace();
++
+     return out_size;
+ }
+ 
+diff --git a/apps/soundbox/app_main.c b/apps/soundbox/app_main.c
+index f4ce2eb..0537a40 100644
+--- a/apps/soundbox/app_main.c
++++ b/apps/soundbox/app_main.c
+@@ -14,6 +14,7 @@
+ #include "soundcard/peripheral.h"
+ #include "audio.h"
+ #include "vm.h"
++#include "b7_app.h"
+ 
+ 
+ #define LOG_TAG_CONST       APP
+@@ -101,6 +102,11 @@ void app_task_loop()
+ }
+ 
+ void app_main()
++{
++    b7_app_main();
++}
++
++void app_main_unused()
+ {
+     log_info("app_main\n");
+ 
+diff --git a/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.c b/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.c
+index fff09a7..6e5f363 100644
+--- a/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.c
++++ b/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.c
+@@ -1,4 +1,5 @@
+ #include "app_config.h"
++#include "b7_config.h"
+ 
+ #ifdef CONFIG_BOARD_AC695X_BTEMITTER
+ 
+@@ -761,7 +762,7 @@ struct port_wakeup port0 = {
+     .pullup_down_enable = ENABLE,                            //配置I/O 内部上下拉是否使能
+     .edge       = FALLING_EDGE,                            //唤醒方式选择,可选：上升沿\下降沿
+     .attribute  = BLUETOOTH_RESUME,                        //保留参数
+-    .iomap      = IO_PORTA_10,                             //唤醒口选择
++    .iomap      = IO_PORTB_01,                             //唤醒口选择
+ };
+ 
+ const struct sub_wakeup sub_wkup = {
+diff --git a/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.h b/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.h
+index da97a82..7e97a85 100644
+--- a/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.h
++++ b/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.h
+@@ -27,10 +27,10 @@
+ //                                  app 配置                                       //
+ //*********************************************************************************//
+ #define TCFG_APP_BT_EN			            1
+-#define TCFG_APP_MUSIC_EN			        1
+-#define TCFG_APP_LINEIN_EN					1
++#define TCFG_APP_MUSIC_EN			        0
++#define TCFG_APP_LINEIN_EN					0
+ #define TCFG_APP_FM_EN					    0
+-#define TCFG_APP_PC_EN					    1
++#define TCFG_APP_PC_EN					    0
+ #define TCFG_APP_RTC_EN					    0
+ #define TCFG_APP_RECORD_EN				    0
+ #define TCFG_APP_SPDIF_EN                   0
+@@ -44,9 +44,17 @@
+ //*********************************************************************************//
+ //                                 UART配置                                        //
+ //*********************************************************************************//
+-#define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //串口打印模块使能
++#ifdef B7_DEBUG                             // b7: "build.sh debug": log on USB D+, 1000000 baud
++#define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE
++#else
++#define TCFG_UART0_ENABLE					DISABLE_THIS_MOUDLE                     //串口打印模块使能
++#endif
+ #define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //串口接收脚配置（用于打印可以选择NO_CONFIG_PORT）
++#ifdef B7_DEBUG                             // b7: "build.sh debug": log on USB D+, 1000000 baud
++#define TCFG_UART0_TX_PORT					IO_PORT_DP
++#else
+ #define TCFG_UART0_TX_PORT  				IO_PORTA_05                            //串口发送脚配置
++#endif
+ #define TCFG_UART0_BAUDRATE  				1000000                                //串口波特率配置
+ 
+ //*********************************************************************************//
+@@ -93,17 +101,17 @@
+ //                                  充电参数配置                                   //
+ //*********************************************************************************//
+ //是否支持芯片内置充电
+-#define TCFG_CHARGE_ENABLE					DISABLE_THIS_MOUDLE
++#define TCFG_CHARGE_ENABLE					ENABLE_THIS_MOUDLE
+ //是否支持开机充电
+-#define TCFG_CHARGE_POWERON_ENABLE			DISABLE
++#define TCFG_CHARGE_POWERON_ENABLE			ENABLE
+ //是否支持拔出充电自动开机功能
+ #define TCFG_CHARGE_OFF_POWERON_NE			DISABLE
+ 
+-#define TCFG_CHARGE_FULL_V					CHARGE_FULL_V_4202
++#define TCFG_CHARGE_FULL_V					BAT_FULL    // b7_config.h
+ 
+ #define TCFG_CHARGE_FULL_MA					CHARGE_FULL_mA_10
+ 
+-#define TCFG_CHARGE_MA						CHARGE_mA_60
++#define TCFG_CHARGE_MA						(BAT_CHARGE_MA / 20 - 1)    // b7_config.h
+ 
+ 
+ //*********************************************************************************//
+@@ -122,7 +130,7 @@
+ #define TCFG_SD0_DET_IO_LEVEL				0//IO检查，0：低电平检测到卡。 1：高电平(外部电源)检测到卡。 2：高电平(SD卡电源)检测到卡。
+ #define TCFG_SD0_CLK						(3000000*4L)
+ 
+-#define TCFG_SD1_ENABLE						ENABLE_THIS_MOUDLE
++#define TCFG_SD1_ENABLE						DISABLE_THIS_MOUDLE
+ //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3    DAT1:PC2    DAT2:PC1    DAT3:PC0
+ //B组IO: CMD:PB5    CLK:PB6    DAT0:PB4    DAT1:PB8    DAT2:PB9    DAT3:PB10
+ #define TCFG_SD1_PORTS						'B'
+@@ -137,7 +145,7 @@
+ //                                 USB 配置                                        //
+ //*********************************************************************************//
+ #define TCFG_PC_ENABLE                      TCFG_APP_PC_EN//PC模块使能
+-#define TCFG_UDISK_ENABLE					ENABLE_THIS_MOUDLE//U盘模块使能
++#define TCFG_UDISK_ENABLE					DISABLE_THIS_MOUDLE//U盘模块使能
+ #define TCFG_OTG_USB_DEV_EN                 BIT(0)//USB0 = BIT(0)  USB1 = BIT(1)
+ 
+ #include "usb_std_class_def.h"
+@@ -153,7 +161,11 @@
+ //TCFG_OTG_MODE_CHARGE
+ #define TCFG_DM_MULTIPLEX_WITH_SD_PORT      0//0:sd0  1:sd1 //dm 参与复用的sd配置
+ #undef TCFG_OTG_MODE
++#ifdef B7_DEBUG                             // b7: "build.sh debug": log on USB D+, 1000000 baud
++#define TCFG_OTG_MODE						0
++#else
+ #define TCFG_OTG_MODE                       (TCFG_OTG_MODE_HOST|TCFG_OTG_MODE_SLAVE|TCFG_OTG_MODE_CHARGE|OTG_DET_DP_ONLY)
++#endif
+ 
+ #undef USB_DEVICE_CLASS_CONFIG
+ #if TCFG_SD0_SD1_USE_THE_SAME_HW //开启了双卡的可以使能读卡器存续设备
+@@ -218,7 +230,7 @@
+ //*********************************************************************************//
+ //                                 adkey 配置                                      //
+ //*********************************************************************************//
+-#define TCFG_ADKEY_ENABLE                   ENABLE_THIS_MOUDLE//是否使能AD按键
++#define TCFG_ADKEY_ENABLE                   DISABLE_THIS_MOUDLE//是否使能AD按键
+ #define TCFG_ADKEY_LED_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 LED IO复用，led只能设置蓝灯显示
+ #define TCFG_ADKEY_PORT                     IO_PORTA_10         //AD按键端口(需要注意选择的IO口是否支持AD功能)
+ #define TCFG_ADKEY_AD_CHANNEL               AD_CH_PA10
+@@ -366,7 +378,7 @@ DAC硬件上的连接方式,可选的配置：
+     DAC_OUTPUT_LR                   立体声
+     DAC_OUTPUT_MONO_LR_DIFF         单声道差分输出
+ */
+-#define TCFG_AUDIO_DAC_CONNECT_MODE    DAC_OUTPUT_LR
++#define TCFG_AUDIO_DAC_CONNECT_MODE    DAC_OUTPUT_MONO_LR_DIFF
+ 
+ /*
+ 解码后音频的输出方式:
+@@ -392,7 +404,8 @@ DAC硬件上的连接方式,可选的配置：
+ #define AUDIO_OUTPUT_WAY_BT      	5	// bt emitter
+ #define AUDIO_OUTPUT_WAY_DAC_IIS    6
+ #define AUDIO_OUTPUT_WAY_DONGLE		7
+-#define AUDIO_OUTPUT_WAY            AUDIO_OUTPUT_WAY_BT	// AUDIO_OUTPUT_WAY_DAC
++#define AUDIO_OUTPUT_WAY            AUDIO_OUTPUT_WAY_DAC
++#define TCFG_CVP_DEVELOP_ENABLE     1   // b7: own voice processing
+ #define LINEIN_INPUT_WAY            LINEIN_INPUT_WAY_ADC // LINEIN_INPUT_WAY_ANALOG
+ 
+ #define AUDIO_OUTPUT_AUTOMUTE       0//ENABLE
+@@ -699,7 +712,7 @@ DAC硬件上的连接方式,可选的配置：
+ #define TCFG_USER_EMITTER_ENABLE            1   //emitter功能使能
+ #define TCFG_BT_SNIFF_ENABLE                0   //bt sniff 功能使能
+ 
+-#define USER_SUPPORT_PROFILE_SPP    1
++#define USER_SUPPORT_PROFILE_SPP    0
+ #define USER_SUPPORT_PROFILE_HFP    1
+ #define USER_SUPPORT_PROFILE_A2DP   1
+ #define USER_SUPPORT_PROFILE_AVCTP  1
+@@ -734,7 +747,7 @@ DAC硬件上的连接方式,可选的配置：
+ #define BT_PHONE_NUMBER                     1   //是否播放来电报号
+ #define BT_SYNC_PHONE_RING                  0   //是否TWS同步播放来电铃声
+ #define BT_SUPPORT_DISPLAY_BAT              0   //是否使能电量检测
+-#define BT_SUPPORT_MUSIC_VOL_SYNC           1   //是否使能音量同步
++#define BT_SUPPORT_MUSIC_VOL_SYNC           0   //是否使能音量同步
+ 
+ #define TCFG_BLUETOOTH_BACK_MODE			1	//后台模式
+ 
+@@ -788,7 +801,7 @@ DAC硬件上的连接方式,可选的配置：
+ //*********************************************************************************//
+ //                                  music 配置                                     //
+ //*********************************************************************************//
+-#define TCFG_DEC_G729_ENABLE                ENABLE
++#define TCFG_DEC_G729_ENABLE                DISABLE
+ #define TCFG_DEC_MP3_ENABLE					ENABLE
+ #define TCFG_DEC_WMA_ENABLE					DISABLE
+ #define TCFG_DEC_WAV_ENABLE					DISABLE
+diff --git a/apps/soundbox/task_manager/bt/bt.c b/apps/soundbox/task_manager/bt/bt.c
+index 3eb872a..5b9ef09 100644
+--- a/apps/soundbox/task_manager/bt/bt.c
++++ b/apps/soundbox/task_manager/bt/bt.c
+@@ -254,14 +254,7 @@ u8 ag_at_cmd_all_by_user(u8 *packet, u16 size)//奇祥在用
+     #endif
+ }
+ 
+-#else
+-u8 ag_at_cmd_all_by_user(u8 *packet, u16 size)
+-{
+-    line_inf
+-    put_buf(packet,size);
+-    return 0;
+-}
+-#endif
++#endif  // b7: ag_at_cmd_all_by_user() is in b7_app.c
+ u8 user_diy_atcmd_handle(u8 parse_atcmd_type)
+ {
+     #if BT_EMITTER_TEST_ENABLE
+@@ -568,7 +561,7 @@ void bt_function_select_init()
+     ////设置协议栈支持设备数
+     __set_user_ctrl_conn_num(TCFG_BD_NUM);
+     ////msbc功能使能
+-    __set_support_msbc_flag(1);
++    __set_support_msbc_flag(0);     // b7: 8 kHz speech only, like the phone line
+     set_bt_version(0x09);//修改蓝牙版本
+ 
+     __set_sbc_cap_bitpool(53);//测试盒不支持30
+diff --git a/cpu/br23/audio_dec/audio_dec_bt.c b/cpu/br23/audio_dec/audio_dec_bt.c
+index 68d18c2..3084a5b 100644
+--- a/cpu/br23/audio_dec/audio_dec_bt.c
++++ b/cpu/br23/audio_dec/audio_dec_bt.c
+@@ -23,6 +23,7 @@
+ 
+ #if TCFG_ESCO_PLC
+ #include "PLC.h"
++#include "b7_audio.h"
+ #define PLC_FRAME_LEN	60
+ #endif/*TCFG_ESCO_PLC*/
+ 
+@@ -1186,7 +1187,7 @@ static int esco_dec_data_handler(struct audio_stream_entry *entry,
+             run_noisegate(dec->noisegate, in->data, in->data, in->data_len);
+         }
+ #endif /*TCFG_ESCO_NOISEGATE*/
+-
++        b7_voice_to_line(in->data, in->data_len / 2);
+     }
+ 
+     out->no_subsequent = 1;

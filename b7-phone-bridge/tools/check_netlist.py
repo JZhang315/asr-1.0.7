@@ -2,8 +2,8 @@
 import re,sys,subprocess,os
 from design import *
 K=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','kicad')
-subprocess.run(['kicad-cli','sch','export','netlist','-o','/tmp/b7.net',f'{K}/{NAME}.kicad_sch'],check=True,capture_output=True)
-t=open('/tmp/b7.net').read(); got={}
+subprocess.run(['kicad-cli','sch','export','netlist','-o',K+'/netlist.net',f'{K}/{NAME}.kicad_sch'],check=True,capture_output=True)
+t=open(K+'/netlist.net').read(); got={}
 for blk in re.split(r'\(net \(code',t)[1:]:
     n=re.search(r'\(name "([^"]*)"',blk)[1]
     for r,p in re.findall(r'\(node \(ref "([^"]*)"\) \(pin "([^"]*)"',blk): got[(r,p)]=n

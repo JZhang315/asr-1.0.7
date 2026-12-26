@@ -12,7 +12,7 @@
 <rect x="600" y="300" width="250" height="170" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
 <text x="725.0" y="370.3" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">B7 Phone Bridge</text>
 <text x="725.0" y="399.3" font-size="18" fill="#5A6B69" text-anchor="middle">this board</text>
-<text x="725.0" y="421.8" font-size="18" fill="#5A6B69" text-anchor="middle">32 x 47 mm</text>
+<text x="725.0" y="421.8" font-size="18" fill="#5A6B69" text-anchor="middle">32 x 50 mm</text>
 <rect x="1100" y="300" width="250" height="170" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
 <text x="1225.0" y="366.6" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">HUAWEI</text>
 <text x="1225.0" y="396.6" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">TalkBand B7</text>

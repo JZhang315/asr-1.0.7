@@ -20,6 +20,9 @@
 #include "phone_fsm.h"
 #include "line_dsp.h"
 #include "battery.h"
+#include "cid.h"
+#include "numbers.h"
+#include "syscfg_id.h"
 #include "asm/charge.h"
 #include "asm/adc_api.h"
 #include "asm/power_interface.h"
@@ -35,6 +38,7 @@
 #define EV_REDIAL       8
 #define EV_FOUND        16
 #define AUDIO_MAJOR     4
+#define CFG_NUMBERS     40              /* place in the settings memory, 1..49 are free for us */
 #define COD_MAJOR(c)    (((c) >> 8) & 0x1F)
 
 /* functions of the SDK that have no public header */
@@ -52,6 +56,8 @@ extern void bt_pll_para(u32 osc, u32 sys, u8 low_power, u8 xosc);
 
 static phone_fsm_t s_fsm;
 static battery_t s_bat;
+static cid_t s_cid;
+static char s_caller[CID_MAX + 1];      /* number of the present call, empty = not known */
 static bool s_ready, s_linked, s_sco;
 static ph_call_t s_call;                /* what the headset knows about the call */
 static uint32_t s_link_ms, s_ring_ms, s_reconn_ms, s_active_ms;
@@ -61,7 +67,16 @@ static ph_led_t s_led;
 static volatile uint32_t s_ms, s_edges, s_alive, s_ev;
 static volatile bool s_tick_posted;
 static volatile char s_key;             /* number key pressed on the headset */
-static char s_number[32], s_last_number[32];
+static char s_number[32];
+static numbers_t s_numbers;             /* remembered, also without power */
+static volatile int s_mem;              /* which remembered number */
+
+static void post_ev(uint32_t e)
+{
+    local_irq_disable();
+    s_ev |= e;
+    local_irq_enable();
+}
 
 /* ------------------------------------------------------------ messages to the headset */
 
@@ -75,8 +90,11 @@ static void at_send(const char *s)
 /* ------------------------------------------------------------ what the call logic can do */
 
 /* the voice amplifier gets its supply only while the line is taken: this saves 3 mA of the battery */
+static void cid_run(bool on);
+
 static void op_hook(bool off)
 {
+    if (off) cid_run(false);                /* the voice link needs the input */
     gpio_write(PIN_VOICE_SUPPLY, off);
     gpio_write(PIN_HOOK, off);
 }
@@ -134,6 +152,7 @@ static void op_pair(void)
 static void board_off(void)
 {
     op_hook(false);
+    cid_run(false);
     gpio_write(PIN_LED, 0);
     if (s_ready)                            /* say goodbye to the headset, so that it does not search for us */
     {
@@ -152,7 +171,86 @@ static void op_off(void)
     if (!get_charge_online_flag()) board_off();             /* with USB the board stays on */
 }
 
-static const ph_ops_t s_ops = {op_hook, op_call, op_audio, op_dial, op_pair, op_led, op_off};
+static void op_redial(void)
+{
+    s_mem = 0;
+    post_ev(EV_REDIAL);
+}
+
+static const ph_ops_t s_ops = {op_hook, op_call, op_audio, op_dial, op_pair, op_led, op_off, op_redial};
+
+static void remember(const char *digits, bool caller)
+{
+    if (numbers_add(&s_numbers, digits, caller)) syscfg_write(CFG_NUMBERS, &s_numbers, sizeof(s_numbers));
+}
+
+/* ------------------------------------------------------------ caller number */
+
+static struct adc_mic_ch s_cid_mic;
+static struct audio_adc_output_hdl s_cid_out;
+static int16_t s_cid_buf[1024];
+static volatile uint32_t s_cid_wr;
+static uint32_t s_cid_rd;
+
+/* interrupt: only store the samples */
+static void cid_in(void *priv, s16 *data, int len)
+{
+    for (len /= 2; len > 0; len--) s_cid_buf[s_cid_wr++ & 1023] = *data++;
+}
+
+static void cid_run(bool on)
+{
+    static bool now;
+    if (on == now) return;
+    now = on;
+    if (on)
+    {
+        cid_init(&s_cid);
+        s_cid_rd = s_cid_wr;
+        gpio_write(PIN_CID_SUPPLY, 1);
+        s_cid_out.handler = cid_in;
+        if (audio_mic_open(&s_cid_mic, 8000, CID_RX_GAIN)) return;
+        audio_mic_add_output(&s_cid_out);
+        audio_mic_start(&s_cid_mic);
+    }
+    else
+    {
+        audio_mic_close(&s_cid_mic, &s_cid_out);
+        gpio_write(PIN_CID_SUPPLY, 0);
+    }
+}
+
+/* Listens only while no call is active. Some networks send the number before the first ring, others after it. */
+static void cid_step(void)
+{
+    bool idle = s_fsm.st == PH_IDLE, on = CID_ENABLE && s_linked && !s_sco && (idle || s_fsm.st == PH_RINGING);
+    cid_run(on);
+    if (on)
+    {
+        if (s_cid_wr - s_cid_rd > 1024) s_cid_rd = s_cid_wr;        /* too late: samples are lost */
+        while (s_cid_rd != s_cid_wr)
+        {
+            int n = 1024 - (s_cid_rd & 1023), have = s_cid_wr - s_cid_rd;
+            if (n > have) n = have;
+            cid_feed(&s_cid, s_cid_buf + (s_cid_rd & 1023), n);
+            s_cid_rd += n;
+        }
+        /* tones without a ring after them: somebody dials on the wired telephone */
+        if (idle && s_cid.res != CID_NONE && cid_age_ms(&s_cid) > 6000) cid_clear(&s_cid);
+        strcpy(s_caller, s_cid.num);
+        if (!idle && s_caller[0]) remember(s_caller, true);
+        ph_caller(&s_fsm, s_cid.res != CID_NONE);
+    }
+    else if (idle) s_caller[0] = 0;
+}
+
+static void send_clip(void)
+{
+    char b[48];
+    if (!s_caller[0]) return;
+    snprintf(b, sizeof(b), "+CLIP: \"%s\",%d", s_caller, s_caller[0] == '+' ? 145 : 129);
+    at_send(b);
+}
 
 /* ------------------------------------------------------------ battery */
 
@@ -175,13 +273,6 @@ static void battery_second(void)
 
 /* ------------------------------------------------------------ called by the Bluetooth library (other tasks) */
 
-static void post_ev(uint32_t e)
-{
-    local_irq_disable();
-    s_ev |= e;
-    local_irq_enable();
-}
-
 static bool is_cmd(const char *p, u16 size, const char *cmd)
 {
     u16 n = strlen(cmd);
@@ -197,22 +288,30 @@ u8 ag_at_cmd_all_by_user(u8 *packet, u16 size)
         int n = 0;
         p += 3;
         size -= 3;
-        if (!size || *p == '>')             /* memory dialling: this board has no phone book */
+        if (size && *p == '>')              /* memory dialling: >1 = newest number */
         {
-            at_send("ERROR");
+            int m = 0;
+            for (p++, size--; size && *p >= '0' && *p <= '9' && m < 100; p++, size--) m = m * 10 + *p - '0';
+            if (m < 1 || m > NUM_COUNT || !s_numbers.e[m - 1].digits[0]) at_send("ERROR");
+            else
+            {
+                at_send("OK");
+                s_mem = m - 1;
+                post_ev(EV_REDIAL);
+            }
             return 1;
         }
         for (; size && *p != ';' && *p != '\r'; p++, size--)
-            if (((*p >= '0' && *p <= '9') || *p == '*' || *p == '#') && n < (int)sizeof(s_number) - 1) s_number[n++] = *p;
+            if (((*p >= '0' && *p <= '9') || *p == '*' || *p == '#' || (*p == '+' && !n)) && n < (int)sizeof(s_number) - 1) s_number[n++] = *p;
         s_number[n] = 0;
-        at_send("OK");
-        post_ev(EV_DIAL);
+        at_send(n ? "OK" : "ERROR");
+        if (n) post_ev(EV_DIAL);
         return 1;
     }
     if (is_cmd(p, size, "AT+BLDN"))
     {
-        at_send(s_last_number[0] ? "OK" : "ERROR");
-        if (s_last_number[0]) post_ev(EV_REDIAL);
+        at_send(s_numbers.e[0].digits[0] ? "OK" : "ERROR");
+        if (s_numbers.e[0].digits[0]) op_redial();
         return 1;
     }
     if (is_cmd(p, size, "AT+VTS=") && size > 7)
@@ -224,7 +323,12 @@ u8 ag_at_cmd_all_by_user(u8 *packet, u16 size)
     if (is_cmd(p, size, "AT+CLCC"))
     {
         if (s_call != PH_CALL_NONE)
-            at_send(s_call == PH_CALL_ACTIVE ? "+CLCC: 1,1,0,0,0" : s_call == PH_CALL_INCOMING ? "+CLCC: 1,1,4,0,0" : "+CLCC: 1,0,2,0,0");
+        {
+            char b[64];
+            snprintf(b, sizeof(b), "+CLCC: 1,%s,0,0%s%s%s", s_call == PH_CALL_ACTIVE ? "1,0" : s_call == PH_CALL_INCOMING ? "1,4" : "0,2",
+                     s_caller[0] ? ",\"" : "", s_caller, s_caller[0] ? s_caller[0] == '+' ? "\",145" : "\",129" : "");
+            at_send(b);
+        }
         at_send("OK");
         return 1;
     }
@@ -277,6 +381,7 @@ static void on_status(struct bt_event *bt)
         if (bt->value != 0xff)
         {
             if (s_sco) break;
+            cid_run(false);
             s_sco = true;
             b7_voice_start();
             esco_dec_open(&bt->value, 0);
@@ -403,11 +508,16 @@ static void event_step(void)
         s_call = PH_CALL_NONE;
         ph_hangup(&s_fsm);
     }
-    if (ev & EV_REDIAL) strcpy(s_number, s_last_number);
-    if ((ev & (EV_DIAL | EV_REDIAL)) && s_number[0])
+    if (ev & (EV_DIAL | EV_REDIAL))
     {
-        strcpy(s_last_number, s_number);
-        if (!ph_dial(&s_fsm, s_number)) at_send("+CIEV: 3,0");
+        char shown[sizeof(s_number)], line[sizeof(s_number)];
+        strcpy(shown, ev & EV_REDIAL ? s_numbers.e[s_mem].digits : s_number);
+        if (numbers_line(&s_numbers, shown, line, sizeof(line)) && ph_dial(&s_fsm, line))
+        {
+            strncpy(s_caller, shown, CID_MAX);              /* the headset may ask which number it is */
+            remember(shown, false);
+        }
+        else if (s_linked) at_send("+CIEV: 3,0");
     }
     if (key) ph_dtmf(&s_fsm, key);
 }
@@ -449,6 +559,7 @@ static void every_10ms(uint32_t ms)
         bat_ms = 0;
         battery_second();
     }
+    cid_step();
     ph_tick(&s_fsm, edges, key);
     ph_line_tone(&s_fsm, t == LD_TONE_BUSY, t == LD_TONE_CONTINUOUS, 10);
 
@@ -457,6 +568,7 @@ static void every_10ms(uint32_t ms)
     {
         s_ring_ms = 0;
         at_send("RING");
+        send_clip();
     }
     if (s_linked && s_call == PH_CALL_ACTIVE && s_active_ms == 200) at_send("+CIEV: 3,0");     /* call set-up is finished */
 
@@ -498,6 +610,7 @@ static void pins_init(void)
     gpio_direction_output(PIN_LED, 0);
     gpio_set_hd(PIN_VOICE_SUPPLY, 1);
     gpio_direction_output(PIN_VOICE_SUPPLY, 0);
+    gpio_direction_output(PIN_CID_SUPPLY, 0);
     gpio_set_pull_down(PIN_KEY, 0);
     gpio_set_pull_up(PIN_KEY, 1);
     gpio_set_die(PIN_KEY, 1);
@@ -553,7 +666,10 @@ void b7_app_main(void)
     bat_init(&s_bat, &s_bat_ops);
     battery_second();
     wait_for_start();
+    syscfg_read(CFG_NUMBERS, &s_numbers, sizeof(s_numbers));
+    numbers_check(&s_numbers);
     ph_init(&s_fsm, &s_ops);
+    s_fsm.cid_wait = CID_ENABLE ? CID_WAIT_MS : 0;
     app_var.aec_mic_gain = LINE_RX_GAIN;
     app_var.aec_dac_gain = LINE_TX_GAIN;
     app_var.call_volume = 15;

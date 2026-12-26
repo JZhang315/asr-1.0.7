@@ -1,5 +1,5 @@
 diff --git a/Makefile b/Makefile
-index bab9cf3..7f5060b 100644
+index bab9cf3..256cdc5 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -194,6 +194,7 @@ INCLUDES := \
@@ -10,19 +10,21 @@ index bab9cf3..7f5060b 100644
  	-Iapps/common/usb \
  	-Iapps/common/usb/device \
  	-Iapps/common/usb/host \
-@@ -212,6 +213,11 @@ INCLUDES := \
+@@ -212,6 +213,13 @@ INCLUDES := \
  
  # 需要编译的 .c 文件
  c_SRC_FILES := \
 +	b7/b7_app.c \
 +	b7/b7_audio.c \
 +	b7/battery.c \
++	b7/cid.c \
++	b7/numbers.c \
 +	b7/line_dsp.c \
 +	b7/phone_fsm.c \
  	apps/common/audio/audio_digital_vol.c \
  	apps/common/audio/audio_utils.c \
  	apps/common/audio/decode/audio_key_tone.c \
-@@ -890,6 +896,9 @@ clean:
+@@ -890,6 +898,9 @@ clean:
  	$(QUITE) $(RM) $(OUT_ELF)
  	$(QUITE) $(RM) $(BUILD_DIR)
  
@@ -116,7 +118,7 @@ index fff09a7..6e5f363 100644
  
  const struct sub_wakeup sub_wkup = {
 diff --git a/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.h b/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.h
-index da97a82..65a4ccf 100644
+index da97a82..7e97a85 100644
 --- a/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.h
 +++ b/apps/soundbox/board/br23/board_ac695x_btemitter/board_ac695x_btemitter.h
 @@ -27,10 +27,10 @@
@@ -133,16 +135,26 @@ index da97a82..65a4ccf 100644
  #define TCFG_APP_RTC_EN					    0
  #define TCFG_APP_RECORD_EN				    0
  #define TCFG_APP_SPDIF_EN                   0
-@@ -44,7 +44,7 @@
+@@ -44,9 +44,17 @@
  //*********************************************************************************//
  //                                 UART配置                                        //
  //*********************************************************************************//
 -#define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //串口打印模块使能
++#ifdef B7_DEBUG                             // b7: "build.sh debug": log on USB D+, 1000000 baud
++#define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE
++#else
 +#define TCFG_UART0_ENABLE					DISABLE_THIS_MOUDLE                     //串口打印模块使能
++#endif
  #define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //串口接收脚配置（用于打印可以选择NO_CONFIG_PORT）
++#ifdef B7_DEBUG                             // b7: "build.sh debug": log on USB D+, 1000000 baud
++#define TCFG_UART0_TX_PORT					IO_PORT_DP
++#else
  #define TCFG_UART0_TX_PORT  				IO_PORTA_05                            //串口发送脚配置
++#endif
  #define TCFG_UART0_BAUDRATE  				1000000                                //串口波特率配置
-@@ -93,17 +93,17 @@
+ 
+ //*********************************************************************************//
+@@ -93,17 +101,17 @@
  //                                  充电参数配置                                   //
  //*********************************************************************************//
  //是否支持芯片内置充电
@@ -164,7 +176,7 @@ index da97a82..65a4ccf 100644
  
  
  //*********************************************************************************//
-@@ -122,7 +122,7 @@
+@@ -122,7 +130,7 @@
  #define TCFG_SD0_DET_IO_LEVEL				0//IO检查，0：低电平检测到卡。 1：高电平(外部电源)检测到卡。 2：高电平(SD卡电源)检测到卡。
  #define TCFG_SD0_CLK						(3000000*4L)
  
@@ -173,7 +185,7 @@ index da97a82..65a4ccf 100644
  //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3    DAT1:PC2    DAT2:PC1    DAT3:PC0
  //B组IO: CMD:PB5    CLK:PB6    DAT0:PB4    DAT1:PB8    DAT2:PB9    DAT3:PB10
  #define TCFG_SD1_PORTS						'B'
-@@ -137,7 +137,7 @@
+@@ -137,7 +145,7 @@
  //                                 USB 配置                                        //
  //*********************************************************************************//
  #define TCFG_PC_ENABLE                      TCFG_APP_PC_EN//PC模块使能
@@ -182,7 +194,19 @@ index da97a82..65a4ccf 100644
  #define TCFG_OTG_USB_DEV_EN                 BIT(0)//USB0 = BIT(0)  USB1 = BIT(1)
  
  #include "usb_std_class_def.h"
-@@ -218,7 +218,7 @@
+@@ -153,7 +161,11 @@
+ //TCFG_OTG_MODE_CHARGE
+ #define TCFG_DM_MULTIPLEX_WITH_SD_PORT      0//0:sd0  1:sd1 //dm 参与复用的sd配置
+ #undef TCFG_OTG_MODE
++#ifdef B7_DEBUG                             // b7: "build.sh debug": log on USB D+, 1000000 baud
++#define TCFG_OTG_MODE						0
++#else
+ #define TCFG_OTG_MODE                       (TCFG_OTG_MODE_HOST|TCFG_OTG_MODE_SLAVE|TCFG_OTG_MODE_CHARGE|OTG_DET_DP_ONLY)
++#endif
+ 
+ #undef USB_DEVICE_CLASS_CONFIG
+ #if TCFG_SD0_SD1_USE_THE_SAME_HW //开启了双卡的可以使能读卡器存续设备
+@@ -218,7 +230,7 @@
  //*********************************************************************************//
  //                                 adkey 配置                                      //
  //*********************************************************************************//
@@ -191,7 +215,7 @@ index da97a82..65a4ccf 100644
  #define TCFG_ADKEY_LED_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 LED IO复用，led只能设置蓝灯显示
  #define TCFG_ADKEY_PORT                     IO_PORTA_10         //AD按键端口(需要注意选择的IO口是否支持AD功能)
  #define TCFG_ADKEY_AD_CHANNEL               AD_CH_PA10
-@@ -366,7 +366,7 @@ DAC硬件上的连接方式,可选的配置：
+@@ -366,7 +378,7 @@ DAC硬件上的连接方式,可选的配置：
      DAC_OUTPUT_LR                   立体声
      DAC_OUTPUT_MONO_LR_DIFF         单声道差分输出
  */
@@ -200,7 +224,7 @@ index da97a82..65a4ccf 100644
  
  /*
  解码后音频的输出方式:
-@@ -392,7 +392,8 @@ DAC硬件上的连接方式,可选的配置：
+@@ -392,7 +404,8 @@ DAC硬件上的连接方式,可选的配置：
  #define AUDIO_OUTPUT_WAY_BT      	5	// bt emitter
  #define AUDIO_OUTPUT_WAY_DAC_IIS    6
  #define AUDIO_OUTPUT_WAY_DONGLE		7
@@ -210,7 +234,7 @@ index da97a82..65a4ccf 100644
  #define LINEIN_INPUT_WAY            LINEIN_INPUT_WAY_ADC // LINEIN_INPUT_WAY_ANALOG
  
  #define AUDIO_OUTPUT_AUTOMUTE       0//ENABLE
-@@ -699,7 +700,7 @@ DAC硬件上的连接方式,可选的配置：
+@@ -699,7 +712,7 @@ DAC硬件上的连接方式,可选的配置：
  #define TCFG_USER_EMITTER_ENABLE            1   //emitter功能使能
  #define TCFG_BT_SNIFF_ENABLE                0   //bt sniff 功能使能
  
@@ -219,7 +243,7 @@ index da97a82..65a4ccf 100644
  #define USER_SUPPORT_PROFILE_HFP    1
  #define USER_SUPPORT_PROFILE_A2DP   1
  #define USER_SUPPORT_PROFILE_AVCTP  1
-@@ -734,7 +735,7 @@ DAC硬件上的连接方式,可选的配置：
+@@ -734,7 +747,7 @@ DAC硬件上的连接方式,可选的配置：
  #define BT_PHONE_NUMBER                     1   //是否播放来电报号
  #define BT_SYNC_PHONE_RING                  0   //是否TWS同步播放来电铃声
  #define BT_SUPPORT_DISPLAY_BAT              0   //是否使能电量检测
@@ -228,7 +252,7 @@ index da97a82..65a4ccf 100644
  
  #define TCFG_BLUETOOTH_BACK_MODE			1	//后台模式
  
-@@ -788,7 +789,7 @@ DAC硬件上的连接方式,可选的配置：
+@@ -788,7 +801,7 @@ DAC硬件上的连接方式,可选的配置：
  //*********************************************************************************//
  //                                  music 配置                                     //
  //*********************************************************************************//
@@ -237,6 +261,20 @@ index da97a82..65a4ccf 100644
  #define TCFG_DEC_MP3_ENABLE					ENABLE
  #define TCFG_DEC_WMA_ENABLE					DISABLE
  #define TCFG_DEC_WAV_ENABLE					DISABLE
+diff --git a/apps/soundbox/include/app_config.h b/apps/soundbox/include/app_config.h
+index 4f075cd..4871b74 100644
+--- a/apps/soundbox/include/app_config.h
++++ b/apps/soundbox/include/app_config.h
+@@ -14,7 +14,9 @@
+ 
+ #define CONFIG_DEBUG_LIB(x)         (x & LIB_DEBUG)
+ 
++#ifdef B7_DEBUG     // b7: the normal program has no log and restarts after an internal error
+ #define CONFIG_DEBUG_ENABLE
++#endif
+ 
+ #ifndef CONFIG_DEBUG_ENABLE
+ //#define CONFIG_DEBUG_LITE_ENABLE  //轻量级打印开关, 默认关闭
 diff --git a/apps/soundbox/task_manager/bt/bt.c b/apps/soundbox/task_manager/bt/bt.c
 index 3eb872a..5b9ef09 100644
 --- a/apps/soundbox/task_manager/bt/bt.c

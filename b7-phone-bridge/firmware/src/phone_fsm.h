@@ -20,6 +20,7 @@ typedef struct
     void (*pair)(void);                 /* forget the old headset and search */
     void (*led)(ph_led_t l);
     void (*off)(void);                  /* button held long: switch the board off */
+    void (*redial)(void);               /* button pressed twice: call the newest number */
 } ph_ops_t;
 
 typedef struct
@@ -36,10 +37,14 @@ typedef struct
     uint32_t t_noaudio;
     uint32_t t_key;
     bool     key, key_long, key_off;
+    uint32_t t_second;      /* time left for a second press */
     char     number[32];
     uint32_t dial_delay;
     uint32_t t_tone;
     ph_led_t led;
+    uint16_t cid_wait;      /* longest wait for the caller number before the headset rings, 0 = do not wait */
+    uint8_t  cid_miss;      /* calls without a number, one after the other */
+    bool     caller, told;  /* number is known / headset knows about the call */
 } phone_fsm_t;
 
 void ph_init(phone_fsm_t *f, const ph_ops_t *op);
@@ -49,6 +54,8 @@ void ph_headset(phone_fsm_t *f, bool connected);
 void ph_audio(phone_fsm_t *f, bool up);
 void ph_answer(phone_fsm_t *f);
 void ph_hangup(phone_fsm_t *f);
+/* Caller number (or "number is hidden") known? Call it before every ph_tick(). */
+void ph_caller(phone_fsm_t *f, bool known);
 bool ph_dial(phone_fsm_t *f, const char *number);    /* false = cannot dial now */
 void ph_dtmf(phone_fsm_t *f, char key);
 void ph_line_tone(phone_fsm_t *f, bool busy, bool continuous, uint32_t ms);

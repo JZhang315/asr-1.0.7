@@ -1,4 +1,4 @@
-# Documents - B7 Phone Bridge, Rev H
+# Documents - B7 Phone Bridge, Rev I
 
 | Document | For whom | Files |
 |---|---|---|
@@ -6,7 +6,8 @@
 | Slides (12) | showing the project to others | `B7-Phone-Bridge-Slides` .pptx .pdf |
 | User manual | the person who uses the board | `User-Manual` .docx .pdf |
 | Hardware design | electronics people | `Hardware-Design` .docx .pdf |
-| Software manual | programmers | `Software-Manual` .docx .pdf |
+| Development environment | programmers: install, build, write the chip, see the log | `Development-Environment` .docx .pdf |
+| Software manual | programmers: how the program works | `Software-Manual` .docx .pdf |
 | Test plan | first start of the first boards, with empty result fields | `Test-Plan` .docx .pdf |
 | Diagrams (11) | use them in your own documents | `diagrams/` .svg .png |
 | Datasheets of the parts | electronics people | `datasheets/` |

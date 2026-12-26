@@ -1,7 +1,8 @@
-/* PC tests: gcc -O2 -I../src test_all.c ../src/line_dsp.c ../src/phone_fsm.c ../src/battery.c -lm */
+/* PC tests: gcc -O2 -I../src test_all.c ../src/line_dsp.c ../src/phone_fsm.c ../src/battery.c ../src/numbers.c -lm */
 #include "line_dsp.h"
 #include "phone_fsm.h"
 #include "battery.h"
+#include "numbers.h"
 #include "b7_config.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -95,13 +96,31 @@ static float tone_pow(const int16_t *x, int n, float f) { double c = 0, s = 0; f
 static char lg[4000]; static bool hook_, aud_; static ph_call_t call_; static ph_led_t led_; static int pairs; static char dialled[64];
 static void o_hook(bool h) { hook_ = h; } static void o_call(ph_call_t c) { call_ = c; } static void o_audio(bool a) { aud_ = a; }
 static void o_dial(const char *s) { strcat(dialled, s); } static void o_pair(void) { pairs++; } static void o_led(ph_led_t l) { led_ = l; }
-static int offs; static void o_off(void) { offs++; }
-static const ph_ops_t ops = {o_hook, o_call, o_audio, o_dial, o_pair, o_led, o_off};
+static int offs; static void o_off(void) { offs++; } static int redials; static void o_redial(void) { redials++; }
+static const ph_ops_t ops = {o_hook, o_call, o_audio, o_dial, o_pair, o_led, o_off, o_redial};
 static phone_fsm_t F;
 static void run(int ms, float ring_hz, bool key) { static float acc; for (int t = 0; t < ms; t += 10) { acc += ring_hz * 2 * 0.01f; int e = (int)acc; acc -= e; ph_tick(&F, e, key); } }
-static void fresh(bool bt) { dialled[0] = 0; pairs = offs = 0; aud_ = false; ph_init(&F, &ops); if (bt) ph_headset(&F, true); run(500, 0, 0); (void)lg; }
+static void fresh(bool bt) { dialled[0] = 0; pairs = offs = redials = 0; aud_ = hook_ = false; call_ = PH_CALL_NONE; ph_init(&F, &ops); if (bt) ph_headset(&F, true); run(500, 0, 0); (void)lg; }
 
 /* ---- battery: a simple lithium cell (voltage curve + inner resistance), the charger of the chip, and the board as load ---- */
+static void numbers_tests(void)
+{
+    static numbers_t n; char o[32], t[8]; memset(&n, 0xA5, sizeof n); numbers_check(&n); CHECK(!numbers_line(&n, n.e[0].digits, o, sizeof o), "numbers: damaged or empty memory -> empty list");
+    CHECK(numbers_add(&n, "13800138000", true) && numbers_line(&n, n.e[0].digits, o, sizeof o) && !strcmp(o, LINE_PREFIX CALLBACK_PREFIX "13800138000"), "numbers: caller is remembered and can be called back: %s", o);
+    CHECK(!numbers_add(&n, "13800138000", true) && !numbers_add(&n, "12", true) && !numbers_add(&n, "", true), "numbers: same number again or too short -> nothing to store");
+    numbers_add(&n, "13800138000", false); CHECK(n.e[0].caller && !n.e[1].digits[0], "numbers: calling back keeps the mark \"caller\" (for the prefix)"); numbers_line(&n, "13800138000", o, sizeof o); CHECK(!strcmp(o, LINE_PREFIX CALLBACK_PREFIX "13800138000"), "numbers: tapped in the call log of the headset -> same prefix as calling back");
+    numbers_add(&n, "5551234", false); CHECK(numbers_line(&n, n.e[0].digits, o, sizeof o) && !strcmp(o, LINE_PREFIX "5551234") && numbers_line(&n, n.e[1].digits, o, sizeof o) && strstr(o, "13800138000"), "numbers: newest first");
+    numbers_add(&n, "13800138000", true); CHECK(strstr(n.e[0].digits, "138") && !strcmp(n.e[1].digits, "5551234") && !n.e[2].digits[0], "numbers: an old number moves to the top, no doubles");
+    { numbers_t c = n; numbers_check(&c); CHECK(!memcmp(&c, &n, sizeof n), "numbers: list survives switching off"); c.e[1].digits[2] ^= 1; numbers_check(&c); CHECK(!c.e[0].digits[0], "numbers: damaged list is not used"); }
+    for (int i = 0; i < 15; i++) { sprintf(t, "%d", 7000 + i); numbers_add(&n, t, true); } CHECK(!strcmp(n.e[0].digits, "7014") && !strcmp(n.e[NUM_COUNT - 1].digits, "7005"), "numbers: keeps the last %d", NUM_COUNT);
+    numbers_add(&n, "+8613800138000", true); CHECK(numbers_line(&n, n.e[0].digits, o, sizeof o) && !strcmp(o, LINE_PREFIX INTL_PREFIX "8613800138000"), "numbers: + becomes the international prefix: %s", o);
+    CHECK(numbers_add(&n, "123456789012345678901234", true) && !numbers_line(&n, n.e[0].digits, o, 20) && numbers_line(&n, n.e[0].digits, o, sizeof o) && !numbers_add(&n, "1234567890123456789012345", true), "numbers: longest number fits, too long is refused");
+    /* button */
+    fresh(1); run(100, 0, 1); run(150, 0, 0); run(100, 0, 1); run(50, 0, 0); CHECK(redials == 1 && !hook_, "button: two short presses -> call the newest number"); run(1000, 0, 0); CHECK(redials == 1 && !hook_, "      only once");
+    CHECK(ph_dial(&F, "5551234") && hook_ && call_ == PH_CALL_DIALING, "      line is taken"); ph_audio(&F, true); run(1500, 0, 0); CHECK(!strcmp(dialled, "5551234"), "      number is dialled");
+    fresh(1); run(100, 0, 1); run(100, 0, 0); run(600, 25, 0); CHECK(F.st == PH_RINGING && !hook_, "button: call comes in just after one press -> not answered by accident");
+    fresh(0); run(100, 0, 1); run(150, 0, 0); run(100, 0, 1); run(500, 0, 0); CHECK(!redials && !hook_, "button: two presses without headset do nothing");
+}
 static battery_t B; static int chg_ma, empties; static float soc, cap, rin, cv = BAT_FULL_MV, vmax, adc_err; static long kicks;
 static void o_charge(int ma) { chg_ma = ma; kicks++; } static void o_empty(void) { empties++; }
 static const bat_ops_t bops = {o_charge, o_empty};
@@ -169,11 +188,18 @@ int main(void)
     fresh(1); run(1000, 25, 0); ph_answer(&F); ph_audio(&F, true); ph_headset(&F, false); run(5000, 0, 0); aud_ = false; ph_headset(&F, true); CHECK(hook_ && aud_, "headset returns in time -> call continues");
     fresh(1); CHECK(ph_dial(&F, "10086") && hook_ && call_ == PH_CALL_DIALING, "dial from headset -> line taken"); run(3000, 0, 0); CHECK(!dialled[0], "digits wait for the voice link"); ph_audio(&F, true); run(1500, 0, 0); CHECK(!strcmp(dialled, "10086") && call_ == PH_CALL_ACTIVE, "digits are sent"); ph_dtmf(&F, '1'); CHECK(!strcmp(dialled, "100861"), "extra key during the call");
     fresh(1); run(1000, 25, 0); CHECK(!ph_dial(&F, "1"), "cannot dial while ringing");
-    fresh(1); run(100, 0, 1); run(50, 0, 0); CHECK(hook_ && call_ == PH_CALL_ACTIVE, "button: move the call to the headset"); ph_audio(&F, true); run(100, 0, 1); run(50, 0, 0); CHECK(!hook_, "button again: hang up");
+    fresh(1); run(100, 0, 1); run(50, 0, 0); CHECK(!hook_, "button: waits for a possible second press"); run(450, 0, 0); CHECK(hook_ && call_ == PH_CALL_ACTIVE && !redials, "button: move the call to the headset"); ph_audio(&F, true); run(100, 0, 1); run(50, 0, 0); CHECK(!hook_, "button again: hang up");
     fresh(0); run(100, 0, 1); run(50, 0, 0); CHECK(!hook_, "button without headset does not take the line"); run(3500, 0, 1); CHECK(pairs == 0 && led_ == PH_LED_FAST, "hold 3 s: light blinks fast"); run(50, 0, 0); CHECK(pairs == 1 && !hook_ && led_ == PH_LED_FAST, "let go: pairing");
     fresh(1); run(6500, 0, 1); CHECK(offs == 1 && led_ == PH_LED_OFF, "hold 6 s: switch off"); run(1000, 0, 1); run(50, 0, 0); CHECK(offs == 1 && pairs == 0 && !hook_, "      only once, and the headset is not forgotten");
     fresh(1); run(1000, 25, 0); ph_answer(&F); ph_audio(&F, true); run(3500, 0, 1); run(50, 0, 0); CHECK(hook_ && pairs == 0, "hold 3 s during a call: nothing"); run(6500, 0, 1); CHECK(!hook_ && offs == 1, "hold 6 s during a call: line released, switch off"); run(50, 0, 0);
     fresh(0); run(1000, 25, 0); CHECK(F.st == PH_RINGING && !hook_, "ringing without headset leaves the wired phone alone"); ph_headset(&F, true); CHECK(call_ == PH_CALL_INCOMING, "headset connects while ringing -> it rings");
+    /* caller number: the headset rings when the number is there, at the latest with the second ring */
+    fresh(1); F.cid_wait = 5500; run(1000, 25, 0); CHECK(F.st == PH_RINGING && call_ == PH_CALL_NONE, "caller number: first ring, headset still waits"); run(1500, 0, 0); ph_caller(&F, true); run(20, 0, 0); CHECK(call_ == PH_CALL_INCOMING, "caller number: arrived -> headset rings"); ph_caller(&F, false);
+    fresh(1); F.cid_wait = 5500; ph_caller(&F, true); run(600, 25, 0); CHECK(call_ == PH_CALL_INCOMING, "caller number: known before the first ring -> headset rings at once");
+    fresh(1); F.cid_wait = 5500; run(1000, 25, 0); run(4000, 0, 0); CHECK(call_ == PH_CALL_NONE, "caller number: does not come"); run(600, 25, 0); CHECK(call_ == PH_CALL_INCOMING, "      -> headset rings with the second ring");
+    fresh(1); F.cid_wait = 5500; run(1000, 25, 0); ph_answer(&F); CHECK(hook_ && call_ == PH_CALL_ACTIVE, "caller number: button answers while waiting for the number");
+    fresh(1); F.cid_wait = 5500; for (int i = 0; i < 3; i++) { run(1000, 25, 0); run(7500, 0, 0); } run(600, 25, 0); CHECK(call_ == PH_CALL_INCOMING, "caller number: three calls without a number -> no more waiting");
+    numbers_tests();
     battery_tests();
     printf("\n%d checks, %d failed\n", checks, fails); return fails != 0;
 }

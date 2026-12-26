@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug PC tests (call logic, battery, voice)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/firmware/dev-env/test_all",
+      "cwd": "${workspaceFolder}/firmware",
+      "MIMode": "gdb",
+      "preLaunchTask": "Build PC tests for debugger"
+    }
+  ]
+}

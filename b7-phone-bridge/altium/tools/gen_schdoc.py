@@ -123,14 +123,14 @@ W(A(1350,710),A(1420,710)); W(A(1350,670),A(1420,670)); two('C21',*A(1370,690),d
 # ================================================================== 3. Bluetooth chip
 B=lambda x,y:(x,y-30)
 c=C('U1',*B(430,330)); c.rect(-70,-240,70,230); I,O,IO,PS,PO=0,2,1,4,7
-for n,nm,y,e in(('10','VBAT',540,7),('31','VDDIO 3.3V out',460,7),('11','BT_AVDD 1.3V out',380,7),('1','VCOM',320,4),('23','USBDM',240,1),('24','USBDP',230,1),('20','PC4',210,1),('14','PB1',160,1),('9','LDO_IN charger 5V',350,7),('28','PA0',120,1),('26','PA9',130,1),('27','PA1',110,1)): c.pin(n,nm,-70,y-330,2,20,el=e,show=24)
+for n,nm,y,e in(('10','VBAT',540,7),('31','VDDIO 3.3V out',460,7),('11','BT_AVDD 1.3V out',380,7),('1','VCOM',320,4),('23','USBDM',240,1),('24','USBDP',230,1),('20','PC4',210,1),('14','PB1',160,1),('9','LDO_IN charger 5V',350,7),('28','PA0',120,1),('26','PA9',130,1),('27','PA1',110,1),('25','PA10',100,1)): c.pin(n,nm,-70,y-330,2,20,el=e,show=24)
 for n,nm,y,e in(('16','BT_RF',540,4),('17','BT_OSCI',480,4),('18','BT_OSCO',440,4),('2','DACL',390,2),('3','DACR',380,2),('30','MIC',370,0),('32','DACVSS',160,7),('33','GND (pad)',140,7)): c.pin(n,nm,70,y-330,0,20,el=e,show=24)
-for i,(n,nm) in enumerate((('4','FMIP'),('5','PB11'),('6','PB10'),('7','PB9'),('8','PB8'),('12','PB3'),('13','PB2'),('15','PB0'),('19','PC5'),('22','PC2'),('25','PA10'),('21','PC3'),('29','PC7/MIC_BIAS'))): c.pin(n,nm,70,340-i*10-330,0,20,el=1,show=24,nc=True)
+for i,(n,nm) in enumerate((('4','FMIP'),('5','PB11'),('6','PB10'),('7','PB9'),('8','PB8'),('12','PB3'),('13','PB2'),('15','PB0'),('19','PC5'),('22','PC2'),('21','PC3'),('29','PC7/MIC_BIAS'))): c.pin(n,nm,70,340-i*10-330,0,20,el=1,show=24,nc=True)
 c.end((-70,233),(-20,233))
 W(B(340,540),B(210,540)); W(B(340,350),B(300,350)); N('LDO_IN',*B(300,350)); two('C14',*B(220,510)); W(B(220,530),B(220,540)); PW('GND',*B(220,490)); two('C30',*B(290,510)); W(B(290,530),B(290,540)); PW('GND',*B(290,490)); N('VBAT',*B(230,540))
 W(B(340,460),B(270,460)); PW('+3V3',*B(270,460)); two('C31',*B(300,430)); W(B(300,450),B(300,460)); PW('GND',*B(300,410))
 W(B(340,380),B(240,380)); two('C32',*B(240,350)); W(B(240,370),B(240,380)); PW('GND',*B(240,330)); N('BTAVDD',*B(250,380)); W(B(340,320),B(300,320)); two('C33',*B(300,290)); W(B(300,310),B(300,320)); PW('GND',*B(300,270)); N('VCOM',*B(310,320))
-for t,y in(('USB_DM',240),('USB_DP',230),('HOOK',130),('VA',120),('RING_DET',110)): W(B(340,y),B(290,y)); N(t,*B(290,y))
+for t,y in(('USB_DM',240),('USB_DP',230),('HOOK',130),('VA',120),('RING_DET',110),('VC',100)): W(B(340,y),B(290,y)); N(t,*B(290,y))
 W(B(340,210),B(300,210)); N('LED',*B(310,210)); two('R19',*B(280,210),3); W(B(260,210),B(230,210)); N('LED_A',*B(232//10*10,210)); two('D4',*B(210,210),1,'LED',val=(-24,-24)); W(B(190,210),B(180,210)); PW('GND',*B(180,210))
 W(B(340,160),B(300,160)); N('BTN',*B(310,160)); c=C('SW1',*B(280,160),0,True); c.circ(-8,0,2); c.circ(8,0,2); c.line((-10,6),(10,6)); c.line((0,6),(0,11)); c.pin('1','1',-10,0,2); c.pin('2','2',10,0,0); c.end((-12,12),(-8,-16)); W(B(260,160),B(250,160)); PW('GND',*B(250,160))
 W(B(520,540),B(580,540)); N('RF_CHIP',*B(524//10*10,540)); two('C44',*B(560,510)); W(B(560,530),B(560,540)); PW('GND',*B(560,490)); two('R30',*B(600,540),1); W(B(620,540),B(690,540)); N('RF_ANT',*B(630,540)); two('C45',*B(660,510)); W(B(660,530),B(660,540)); PW('GND',*B(660,490))
@@ -154,6 +154,19 @@ W(D(980,480),D(1150,480),D(1150,470)); two('R17',*D(1150,450)); PW('GND',*D(1150
 for a,b,t in((450,440,'USB_DP'),(420,410,'USB_DM')): W(D(980,a),D(1060,a)); W(D(980,b),D(1010,b),D(1010,a)); N(t,*D(1020,a))
 W(D(980,360),D(1010,360),D(1010,310)); PW('GND',*D(1010,310))
 for y in(350,340,330,320): W(D(980,y),D(1010,y))
+# caller number: capacitors and protection (drawn under the line side), amplifier (under the chip)
+for y,cc,rr,a,b_,d_ in((690,'C49','R47','L_TIP_F','CTA','CIN'),(630,'C50','R48','L_RING','CTB','CIP')):
+    W(A(60,y),A(120,y)); N(a,*A(60,y)); two(cc,*A(140,y),1); W(A(160,y),A(200,y)); N(b_,*A(170,y)); two(rr,*A(220,y),1); W(A(240,y),A(340,y)); N(d_,*A(280,y))
+c=C('D6',*A(400,660)); c.rect(-40,-42,40,42); c.pin('6','AC1',-40,30,2,20,show=24); c.pin('3','AC2',-40,-30,2,20,show=24); c.pin('2','C1',40,30,0,20,show=24); c.pin('5','C2',40,10,0,20,show=24); c.pin('1','A1',40,-10,0,20,show=24); c.pin('4','A2',40,-30,0,20,show=24); c.end((-40,45),(0,45))
+W(A(460,690),A(480,690),A(480,670),A(460,670)); PW('VC',*A(480,690)); W(A(460,650),A(480,650),A(480,630),A(460,630)); PW('GND',*A(480,630))
+TXT('CALLER NUMBER. C49, C50: safety capacitors across the isolation gap. Right of them is the USB side.',*A(60,585))
+c=C('U9',*B(690,190)); c.poly((-30,30),(-30,-30),(30,0),c=RED,f=FILL); c.line((-26,10),(-18,10)); c.line((-26,-10),(-18,-10)); c.line((-22,-14),(-22,-6))
+c.pin('3','IN-',-30,10,2,10,show=16); c.pin('1','IN+',-30,-10,2,10,show=16); c.pin('4','OUT',30,0,0,10,show=16); c.pin('5','V+',0,15,1,15,el=7,show=16); c.pin('2','V-',0,-15,3,15,el=7,show=16); c.end((14,18),(14,-28))
+W(B(650,200),B(610,200)); N('CIN',*B(610,200)); W(B(650,180),B(610,180)); N('CIP',*B(610,180)); W(B(730,190),B(780,190)); N('CID',*B(740,190)); PW('VC',*B(690,220)); PW('GND',*B(690,160))
+for x,r,a,b_ in((580,'R49','CIN','CID'),(625,'C56','CIN','CID'),(665,'R50','CIP','CVM'),(710,'R53','CID','CIDC'),(755,'C53','CIDC','ADCP'),(50,'R51','VC','CVM'),(95,'R52','CVM','GND'),(140,'C54','CVM','GND'),(190,'C55','VC','GND')):
+    x=x//10*10; two(r,*B(x,105)); W(B(x,125),B(x,135)); PW('VC',*B(x,135)) if a=='VC' else N(a,*B(x,135))
+    if b_=='GND': PW('GND',*B(x,85))
+    else: W(B(x,85),B(x,75)); N(b_,*B(x,75))
 # battery, charger input, protection
 PW('+5V',*D(1060,370)); W(D(1060,370),D(1070,370)); two('R42',*D(1090,370),1); W(D(1110,370),D(1210,370)); N('LDO_IN',*D(1160,370)); two('C47',*D(1130,340)); W(D(1130,360),D(1130,370)); PW('GND',*D(1130,320))
 two('BT1',*D(1090,230),0,'BAT'); W(D(1090,250),D(1090,270),D(1260,270)); N('VBAT',*D(1210,270)); two('R43',*D(1180,240)); W(D(1180,260),D(1180,270)); W(D(1180,220),D(1180,200)); W(D(1180,210),D(1260,210)); two('C46',*D(1180,180)); W(D(1180,160),D(1180,150)); W(D(1090,210),D(1090,150),D(1260,150)); N('BAT_V',*D(1220,210)); N('BAT_N',*D(1110,150))
@@ -209,7 +222,7 @@ head=[('RECORD',31),('FontIdCount',len(fonts))]
 for i,(s,f,b) in enumerate(fonts,1): head+=[(f'Size{i}',s)]+F(f'Bold{i}','T' if b else '')+[(f'FontName{i}',f)]
 head+=[('UseMBCS','T'),('IsBOC','T'),('HotSpotGridOn','T'),('HotSpotGridSize',4),('SheetStyle',1),('SystemFont',1),('BorderOn','T'),('TitleBlockOn','T'),('SheetNumberSpaceSize',12),('AreaColor',16317695),('SnapGridOn','T'),('SnapGridSize',10),('VisibleGridOn','T'),('VisibleGridSize',10),('CustomX',1500),('CustomY',950),('CustomXZones',6),('CustomYZones',4),('CustomMarginWidth',20),('Display_Unit',0)]
 std="CurrentTime CurrentDate Time Date DocumentFullPathAndName DocumentName ModifiedDate ApprovedBy CheckedBy Author CompanyName DrawnBy Engineer Organization Address1 Address2 Address3 Address4 Title DocumentNumber Revision SheetNumber SheetTotal Rule ImagePath ProjectName Application_BuildNumber".split()
-val={'Title':'Wired telephone to HUAWEI TalkBand B7','Revision':'H','SheetNumber':'1','SheetTotal':'1','DocumentNumber':NAME}
+val={'Title':'Wired telephone to HUAWEI TalkBand B7','Revision':'I','SheetNumber':'1','SheetTotal':'1','DocumentNumber':NAME}
 par0=[[('RECORD',41),('IndexInSheet',nxt()),('OwnerPartId',-1),('Color',BLUE),('FontID',1),('IsHidden','T'),('Text',val.get(n,'*')),('Name',n),('ReadOnlyState',1),('UniqueID',uid('std'+n))] for n in std]
 allr=[head]
 def shift(r): return [(k,v+1) if k=='OwnerIndex' else (k,v) for k,v in r]      # the sheet record comes first

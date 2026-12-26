@@ -25,7 +25,7 @@ class S:
 # 1 ---------------------------------------------------------------- where the board sits
 d=S(1400,620,'System overview: wall socket, splitter, wired telephone, B7 Phone Bridge, TalkBand B7')
 d.box(40,250,190,120,'Phone socket','in the wall',LINE,LINEL); d.box(320,250,170,120,'Splitter','normal phone\naccessory',LINE,LINEL)
-d.box(600,60,250,120,'Wired telephone','still works as before',LINE,LINEL); d.box(600,300,250,170,'B7 Phone Bridge','this board\n32 x 47 mm',SAFE,SAFEL,24,18); d.box(1100,300,250,170,'HUAWEI\nTalkBand B7','talk and listen here',BT,BTL,24,18)
+d.box(600,60,250,120,'Wired telephone','still works as before',LINE,LINEL); d.box(600,300,250,170,'B7 Phone Bridge','this board\n32 x 50 mm',SAFE,SAFEL,24,18); d.box(1100,300,250,170,'HUAWEI\nTalkBand B7','talk and listen here',BT,BTL,24,18)
 d.arrow((230,310),(320,310),col=LINE,both=True); d.arrow((490,290),(545,290),(545,120),(600,120),col=LINE,both=True); d.arrow((490,330),(545,330),(545,385),(600,385),col=LINE,both=True); d.text(560,415,'RJ11',16,LINE,anchor='start') if 0 else None
 d.arrow((850,385),(1100,385),col=BT,both=True,dash='10 8',label='Bluetooth',lp=(975,365),ls=20); d.text(975,415,'10 m design target',16,MUT)
 d.box(600,530,200,70,'USB adapter','5 V, USB-C cable',SAFE,BG,19,15); d.arrow((680,530),(680,470),col=SAFE,label='5 V',lp=(695,507),la='start')
@@ -37,7 +37,7 @@ d.text(370,42,'TELEPHONE LINE SIDE - DANGEROUS VOLTAGE',21,LINE,True); d.text(12
 B=lambda x,y,w,h,n,s,c: d.box(x,y,w,h,n,s,c,BG,20,15)
 B(50,110,170,90,'J1','RJ11 socket',LINE); B(270,110,180,90,'RT1 + D1','fuse and surge\nprotection',LINE); B(500,330,190,90,'BR1','bridge: either\npolarity works',LINE); B(50,240,170,100,'C1 + R1','ring signal\ncoupling',LINE)
 B(50,500,190,110,'Q1, R4-R6, C4','holds the line:\nDC loop current',LINE); B(290,500,170,110,'C5 + R40','600 ohm\ntermination',LINE); B(500,500,190,110,'D2','clamp, 18 V',LINE); B(290,690,400,100,'R45, R46, C48','direction bridge: takes our own voice\nout of the receive path',LINE)
-B(735,120,130,80,'K1','hook switch',INK); B(735,250,130,80,'U4','ring detect',INK); B(735,590,130,80,'U7','voice in',INK); B(735,740,130,80,'U6','voice out',INK)
+B(735,120,130,80,'K1','hook switch',INK); B(735,250,130,80,'U4','ring detect',INK); B(735,470,130,80,'C49, C50','caller number',INK); B(735,590,130,80,'U7','voice in',INK); B(735,740,130,80,'U6','voice out',INK)
 B(910,590,180,80,'U5B','amplifier',SAFE); B(910,740,180,80,'U5A','LED driver',SAFE); d.box(1180,250,220,570,'U1\nAC6956C4','Bluetooth\n+ processor\n+ audio\n+ battery charger\n+ 512 KB flash',SAFE,BG,26,18)
 B(1450,250,110,90,'Y1','24 MHz',SAFE); B(1450,420,110,90,'J3 / AE1','antenna',BT); B(1450,590,110,90,'D4, SW1','light, button',SAFE); B(910,420,190,100,'BT1 + U8','3.7 V battery,\nprotection',SAFE); B(1450,740,110,80,'J2','USB-C',SAFE)
 A=lambda *p,c=INK,**k: d.arrow(*p,col=c,**k)
@@ -48,6 +48,8 @@ d.ln((690,460),(712,460),(712,630),col=LINE); A((712,630),(735,630),c=LINE); d.l
 A((1180,150),(865,150),c=SAFE,label='take the line',lp=(1000,140)); d.ln((1180,150),(1240,150),col=SAFE); d.ln((1240,150),(1240,250),col=SAFE)
 A((865,290),(1180,290),c=SAFE,label='ring pulses',lp=(1020,280)); A((865,630),(910,630),c=SAFE); A((1090,630),(1180,630),c=SAFE,label='ADC',lp=(1135,620)); A((1180,780),(1090,780),c=SAFE,label='DAC',lp=(1135,770)); A((910,780),(865,780),c=SAFE)
 A((1450,295),(1400,295),c=SAFE); A((1400,465),(1450,465),c=BT,both=True); A((1400,635),(1450,635),c=SAFE,both=True); A((1450,780),(1400,780),c=SAFE,both=True,label='USB data',lp=(1408,768-38),la='start'); A((1100,470),(1180,470),c=SAFE,both=True,label='VBAT',lp=(1140,460)); d.ln((1505,820),(1505,850),(1290,850),col=SAFE); A((1290,850),(1290,820),c=SAFE); d.text(1398,843,'5 V, R42, C47',15,SAFE)
+d.arrow((330,200),(330,225),(490,225),(490,440),(725,440),(725,500),(735,500),col=LINE);
+d.arrow((865,510),(895,510),(895,560),(1180,560),col=SAFE); d.text(1035,550,'U9: caller number',15,SAFE)
 d.save('02-hardware-blocks')
 # 3 ---------------------------------------------------------------- power
 d=S(1500,760,'Power diagram: USB, battery, charger and supplies')
@@ -84,7 +86,7 @@ d=S(1400,1010,'Incoming call, step by step'); X=(220,700,1180);
 for x,n,s,c,f in zip(X,('Telephone line','B7 Phone Bridge','TalkBand B7'),('exchange and caller','software in U1','headset'),(LINE,SAFE,BT),(LINEL,SAFEL,BTL)): d.box(x-140,20,280,80,n,s,c,f); d.ln((x,100),(x,980),col=GRID,sw=3)
 def m(y,a,b,t,c=INK,dash=''): d.arrow((X[a],y),(X[b],y),col=c,label=t,lp=((X[a]+X[b])/2,y-10),dash=dash,ls=18)
 def n(y,t,i=1): d.rect(X[i]-170,y-24,340,44,GREY,GRID,1.5,8); d.text(X[i],y+5,t,16,INK)
-m(150,0,1,'ring voltage (20-50 Hz)',LINE); n(200,'counts pulses: is it a real ring?'); m(265,1,2,'+CIEV: 3,1  (incoming call)',BT); m(315,1,2,'RING, again every 3 s',BT); n(365,'B7 rings',2); m(430,2,1,'ATA  (you answer)',BT); m(480,1,2,'OK, +CIEV: 2,1, +CIEV: 3,0',BT); m(530,1,0,'hook switch closes: line taken',LINE); m(580,1,2,'voice link opens (eSCO, CVSD 8 kHz)',BT)
+m(150,0,1,'ring voltage (20-50 Hz)',LINE); n(200,'counts pulses, waits for the number'); m(265,1,2,'+CIEV: 3,1  (incoming call)',BT); m(315,1,2,'RING, +CLIP: "number"  (every 3 s)',BT); n(365,'B7 rings',2); m(430,2,1,'ATA  (you answer)',BT); m(480,1,2,'OK, +CIEV: 2,1, +CIEV: 3,0',BT); m(530,1,0,'hook switch closes: line taken',LINE); m(580,1,2,'voice link opens (eSCO, CVSD 8 kHz)',BT)
 d.rect(70,615,1260,100,SAFEL,SAFE,2,12,'8 6'); m(675,0,1,'voice',LINE); m(700,1,0,'',LINE); m(675,1,2,'voice, echo removed',BT); m(700,2,1,'',BT)
 m(775,2,1,'AT+CHUP  (you hang up)',BT); m(825,1,2,'OK, +CIEV: 3,0, +CIEV: 2,0',BT); m(875,1,0,'hook switch opens: line released',LINE); n(930,'ready again after 1.5 s'); d.save('06-incoming-call')
 # 7 ---------------------------------------------------------------- software layers
@@ -92,10 +94,10 @@ d=S(1400,760,'Software layers');
 def row(y,h,t,c,f,items):
     d.rect(30,y,1340,h,f,c,2,14); d.text(50,y+30,t,18,c,True,'start'); w=(1300-20*(len(items)-1))/len(items)
     for i,(a,b) in enumerate(items): d.box(50+i*(w+20),y+45,w,h-62,a,b,c,BG,20,15)
-row(20,160,'Our program (this project)',SAFE,SAFEL,[('b7_app.c','start, Bluetooth events,\npins, timers, pairing'),('phone_fsm.c','call logic and button,\ntested on a PC'),('battery.c','charging, low battery,\ntested on a PC'),('b7_audio.c','joins voice path\nand signal processing'),('line_dsp.c','echo canceller, tones,\nDTMF, tested on a PC'),('b7_config.h','all settings')])
+row(20,160,'Our program (this project)',SAFE,SAFEL,[('b7_app.c','start, Bluetooth events,\npins, timers, pairing'),('phone_fsm.c','call logic and button,\ntested on a PC'),('cid.c, numbers.c','caller number, memory,\ntested on a PC'),('battery.c','charging, low battery,\ntested on a PC'),('b7_audio.c','joins voice path\nand signal processing'),('line_dsp.c','echo canceller, tones,\nDTMF, tested on a PC'),('b7_config.h','all settings')])
 row(210,150,'Jieli SDK, open part (small changes in b7.patch)',BT,BTL,[('Bluetooth start-up','bt.c, bt_emitter.c'),('Voice path','audio_dec_bt.c,\naudio_aec_demo.c'),('Board file','options and pins')])
 row(390,150,'Jieli SDK, closed libraries',MUT,GREY,[('btstack.a','HFP gateway, pairing'),('btctrler.a','radio control'),('media.a','CVSD, mixer, packet repair'),('system.a, cpu.a','FreeRTOS, timers, flash')])
-row(570,160,'Hardware',LINE,LINEL,[('AC6956C4','240 MHz processor with\nfloating point'),('Radio','Bluetooth Classic'),('ADC / DAC','voice in and out'),('PA9, PA1, PA0, PC4, PB1','hook, ring, voice supply,\nlight, button')]); d.save('07-software-layers')
+row(570,160,'Hardware',LINE,LINEL,[('AC6956C4','240 MHz processor with\nfloating point'),('Radio','Bluetooth Classic'),('ADC / DAC','voice in and out'),('Pins','hook, ring, voice supply,\nlight, button, caller number')]); d.save('07-software-layers')
 # 9 ---------------------------------------------------------------- bench set-up
 d=S(1400,560,'First test on the bench, without the real phone line'); d.box(40,170,230,140,'Bench supply','48 V DC\ncurrent limit 50 mA',LINE,LINEL); d.box(380,180,180,80,'1 kohm, 3 W','resistor in series',LINE,BG); d.box(730,120,280,240,'B7 Phone Bridge','J1 pins 2 and 3',SAFE,SAFEL,24,18); d.box(1130,170,230,140,'TalkBand B7','already paired',BT,BTL)
 d.arrow((270,220),(380,220),col=LINE); d.arrow((560,220),(730,220),col=LINE,label='J1 pin 3',lp=(665,208)); d.arrow((730,290),(270,290),col=LINE,label='J1 pin 2',lp=(330,280)); d.arrow((1010,240),(1130,240),col=BT,both=True,dash='10 8')

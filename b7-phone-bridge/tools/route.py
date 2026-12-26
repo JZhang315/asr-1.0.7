@@ -37,7 +37,7 @@ for p in b.GetPads():
     if not p.GetLayerSet().Contains(pcbnew.F_Cu) and not p.GetLayerSet().Contains(pcbnew.B_Cu): continue
     n=p.GetNetname(); th=p.GetAttribute()!=pcbnew.PAD_ATTRIB_SMD; ls=[l for l,L in((0,pcbnew.F_Cu),(1,pcbnew.B_Cu)) if p.GetLayerSet().Contains(L)]
     for k in (range(5) if not n else (2,4) if line(n) else (0,3)):
-        c=.25 if p.GetAttribute()==pcbnew.PAD_ATTRIB_NPTH else max(CL[k],(.5 if line(n) else .15 if n in PRE else .11),p.GetLocalClearance()/1e6,p.GetParent().GetLocalClearance()/1e6)
+        c=.25 if p.GetAttribute()==pcbnew.PAD_ATTRIB_NPTH else max(CL[k],(.5 if line(n) or n in HVN else .15 if n in PRE else .11),p.GetLocalClearance()/1e6,p.GetParent().GetLocalClearance()/1e6)
         ps=pcbnew.SHAPE_POLY_SET(); p.TransformShapeToPolygon(ps,ls and (pcbnew.F_Cu if 0 in ls else pcbnew.B_Cu),pcbnew.FromMM(HW[k]+c+.011),pcbnew.FromMM(.005))
         for i in raster(ps):
             for l in ls: block(k,l,i,idx.get(n,-1) if n else -1)
@@ -53,7 +53,7 @@ for t in b.GetTracks():
     via=t.GetClass()=='PCB_VIA'; a,z=t.GetStart(),t.GetEnd(); r0=t.GetWidth()/2e6
     ax,ay,zx,zy=a.x/1e6,a.y/1e6,z.x/1e6,z.y/1e6
     for k in (2,4) if line(t.GetNetname()) else (0,3):
-        r=r0+HW[k]+max(CL[k],.15 if t.GetNetname() in PRE else .11)+.005
+        r=r0+HW[k]+max(CL[k],.5 if t.GetNetname() in HVN else .15 if t.GetNetname() in PRE else .11)+.015
         for y in range(max(0,int((min(ay,zy)-r)/GR)),min(H,int((max(ay,zy)+r)/GR)+2)):
             for x in range(max(0,int((min(ax,zx)-r)/GR)),min(W,int((max(ax,zx)+r)/GR)+2)):
                 X,Y=x*GR,y*GR; L=(zx-ax)**2+(zy-ay)**2; q=0 if L==0 else max(0,min(1,((X-ax)*(zx-ax)+(Y-ay)*(zy-ay))/L))
@@ -67,7 +67,7 @@ with open(TMP+'/in.txt','w') as f:
     f.write(f'{len(pads)}\n'+''.join(f'{n} {l} {len(c)} '+' '.join(map(str,c))+'\n' for n,l,c in pads))
 subprocess.run(['g++','-O3','-march=native','-std=c++14','-w','-o',TMP+'/router',T+'/router.cpp'],check=True)
 lim=sys.argv[1] if len(sys.argv)>1 else '10'
-ps=[(s,subprocess.Popen([TMP+'/router',TMP+'/in.txt',f'{TMP}/out{s}.txt',lim,str(s)],stderr=subprocess.PIPE,text=True)) for s in range(1,int(os.environ.get("SEEDS","6"))+1)]
+ps=[(s,subprocess.Popen([TMP+'/router',TMP+'/in.txt',f'{TMP}/out{s}.txt',lim,str(s)],stderr=subprocess.PIPE,text=True)) for s in range(1,int(os.environ.get("SEEDS","20"))+1)]
 res=[]
 for s,p in ps:
     e=p.communicate()[1]; m=re.search(r'iterations (\d+) conflicted nets (\d+) no-path (\d+)',e); res.append((int(m[2])+100*int(m[3]),os.path.getsize(f'{TMP}/out{s}.txt'),s)); 

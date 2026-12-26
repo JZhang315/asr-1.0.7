@@ -1,6 +1,6 @@
-# Wired telephone line to HUAWEI TalkBand B7 - Rev H (Jieli AC6956C4 chip, 3.7 V lithium battery, antenna connector, no transformer, no module, no Wi-Fi)
+# Wired telephone line to HUAWEI TalkBand B7 - Rev I (Jieli AC6956C4 chip, 3.7 V lithium battery, antenna connector, caller number, no transformer, no module, no Wi-Fi)
 
-Board 32 x 47 mm, 2 layers, 1.6 mm, 70 parts on one side, 3.7 V lithium battery, charged over USB-C. **Not yet built or tested on hardware.**
+Board 32 x 50 mm, 2 layers, 1.6 mm, 85 parts on one side, 3.7 V lithium battery, charged over USB-C. **Not yet built or tested on hardware.**
 
     Phone line (RJ11) - protection - hook switch K1 - bridge - U6/U7 optocouplers - U5 op-amp - U1 AC6956C4 - antenna connector J3 - external antenna - B7
     USB-C 5 V - R42/C47 - charger inside U1 - VBAT - battery BT1 with protection U8
@@ -13,13 +13,27 @@ Connect J1 in parallel with the wired telephone, using a normal line splitter.
 | First power-on, or hold the button 3 s (fast blink) and let go | LED blinks fast: searches 30 s. Put the B7 in pairing mode near the board, other headsets off |
 | Phone rings | B7 rings. Answer or reject on the B7, or press the button to answer |
 | Hang up on the B7, or press the button | Line is released. Also automatic when the other side hangs up (busy tone) |
-| Press the button while idle | Moves a call from the wired phone to the B7 (then put the handset down) |
+| Press the button once while idle | Moves a call from the wired phone to the B7 (then put the handset down) |
+| Redial on the B7 (double press of its side button), or press the button on the board twice | Calls the newest remembered number |
+| Tap a number in the call log or contacts of the B7 | The board dials it, if the B7 sends it over Bluetooth |
 | Hold the button 6 s (LED goes off), USB unplugged | Switches off. Press again, or plug in USB, to start |
 | Hold the button 8 s or longer | Hardware reset, if the software hangs |
 | Hold the button while plugging in USB | Flash mode |
-| Redial / dial sent by the headset | Dials with tones |
 
-LED: slow blink = B7 not connected, off = ready, on = call, fast = ringing or pairing, two short flashes = battery low, one flash per second = waiting for the battery. Caller ID is not shown.
+LED: slow blink = B7 not connected, off = ready, on = call, fast = ringing or pairing, two short flashes = battery low, one flash per second = waiting for the battery. 
+
+## Caller number
+- The board reads the number from the telephone line and sends it to the B7. Your telephone company must send it ("caller ID").
+- It understands FSK (Bell 202 and V.23) and DTMF. No setting for the country is needed.
+- The B7 rings when the number is there, at the latest with the second ring. After three calls without a number it rings at once.
+- C49 and C50 are safety capacitors across the isolation gap: use only class X1/Y2 or better.
+- Settings: `CID_...` in `firmware/src/b7_config.h`.
+
+## Remembered numbers
+- The board remembers the last 10 numbers: callers and numbers that the B7 dialled. They stay without power.
+- Numbers dialled on the wired telephone are not remembered: the board cannot hear them reliably.
+- If calling back fails because a digit is missing at the front, set `CALLBACK_PREFIX` in `b7_config.h` (USA often "1", China other city "0"). Behind an office exchange set `LINE_PREFIX`.
+- The line must accept tone dialling.
 
 ## Battery
 - One 3.7 V lithium cell, 500 to 1200 mAh, **with its own protection circuit**, plug JST PH 2.0 mm (BT1). It is not in the parts list.
@@ -43,29 +57,29 @@ U6 and U7 are optocouplers: the voice crosses as light, so the phone line and US
 - `altium/` - the same circuit and PCB for Altium Designer (read `altium/README.md` first)
 - `manufacturing/` - `gerber.zip`, `bom.csv`, `placement.csv` (check part rotations in the factory preview)
 - `firmware/release/` - `b7.fw` (for the Jieli PC tool / factory programmer), `b7.ufw` (update file)
-- `firmware/src/` - source: `b7_app.c` Bluetooth and pins, `phone_fsm.c` call logic, `battery.c` charging and low battery, `line_dsp.c` echo canceller and tones, `b7_audio.c` audio path, `b7_config.h` settings
+- `firmware/src/` - source: `b7_app.c` Bluetooth and pins, `phone_fsm.c` call logic, `battery.c` charging and low battery, `cid.c` caller number, `numbers.c` remembered numbers, `line_dsp.c` echo canceller and tones, `b7_audio.c` audio path, `b7_config.h` settings
 - `firmware/sdk/b7.patch` - the small changes to the Jieli SDK
-- `firmware/tests/run.sh` - 77 tests that run on a PC; `sweep_echo.c` measures the echo canceller on random lines
+- `firmware/tests/run.sh` - 126 tests that run on a PC; `sweep_echo.c` measures the echo canceller on random lines
 - `sim/` - circuit simulation; `tools/build.sh` - regenerates and checks the PCB
 
-## Build and flash (Linux)
-Get these three once:
-1. SDK: `git clone -b feature_sdk_310_bt_emitter https://gitlab.zh-jieli.com/soundbox/novisualization/ac695n_soundbox_sdk.git`
-2. Compiler: https://pkgman.jieliapp.com/s/linux-toolchain (the path to give is `.../pi32v2/bin`)
-3. Post-build tools: https://pkgman.jieliapp.com/s/linux-postbuild
+## Development environment
+Linux (Ubuntu 24.04), or Windows with WSL2. Full guide: `docs/Development-Environment.pdf`.
 
-Then:
+    cd firmware
+    ./setup.sh          # once: installs the Jieli SDK, the compiler and the packing tools into firmware/dev-env
+    tests/run.sh        # 126 tests on the PC
+    ./build.sh          # make the files in release/
+    ./flash.sh          # make the files and write the chip over USB-C
+    ./flash.sh debug    # the same with a log on USB D+; ./log.sh shows it
 
-    export SDK=<folder 1> TC=<folder 2>/pi32v2/bin POST=<folder 3>
-    firmware/build.sh      # only make the files
-    firmware/flash.sh      # make the files and write the chip over USB-C
+Or open this folder in VS Code: Ctrl+Shift+B builds, Terminal > Run Task shows all other steps, F5 debugs the PC tests.
 
-- Connect the battery first.
+- The board must be connected to the computer that runs `flash.sh`. Connect the battery first. Unplug the telephone line.
 - A new, empty chip goes into USB flash mode by itself when it gets power.
 - Later: hold the button, plug in USB, keep holding for 2 s.
 - If the software is broken and the button does not work, Jieli's "forced download" USB tool is needed. Unplug USB and battery first.
 
-The program needs 508 KB of the 512 KB flash (including storage for pairing data). If you add much, use AC6956C8 (1 MB, same pins).
+The program needs 344 KB of the 512 KB flash. The rest is storage for saved data; about 120 KB of it can be used for more code.
 
 ## First start, in this order
 1. Bench supply 3.8 V (limit 300 mA) on BT1, then USB, no phone line: check 3.3 V on C31 and 1.3 V on C32, then flash.
@@ -101,5 +115,5 @@ In the first 3-5 seconds of a call you may hear a little echo while the cancelle
 
 ## Safety
 The area below "ISOLATION" carries 48 V DC and about 75-90 V AC when ringing. Do not touch it while connected.
-K1, U4, U6 and U7 are the safety barrier. K1 has 1500 V isolation, the others 3750 V, so the whole board is a 1500 V design. Use only the listed types or types with at least the same isolation rating, and keep the gap under them clean.
+K1, U4, U6, U7, C49 and C50 are the safety barrier. K1, C49 and C50 have 1500 V isolation, the others 3750 V, so the whole board is a 1500 V design. Use only the listed types or types with at least the same isolation rating, and keep the gap under them clean.
 Connecting home-made equipment to a public phone line, and selling radio equipment, may need approval in your country.

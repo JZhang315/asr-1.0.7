@@ -30,7 +30,7 @@ async function make(file,title,sub,body,o={}){toc=o.keepToc?toc:toc;const flat=b
  const doc=new Document({creator:'B7 Phone Bridge project',title,description:sub,styles:{default:{document:{run:{font:F,size:22,color:INK}},title:hs(52,SAFE,0,60),heading1:hs(32,SAFE,320,120),heading2:hs(25,INK,220,90)}},
   numbering:{config:[{reference:'b',levels:[{level:0,format:LevelFormat.BULLET,text:'\u2022',alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:440,hanging:260}}}}]},...Array.from({length:40},(_,i)=>({reference:'n'+(i+1),levels:[{level:0,format:LevelFormat.DECIMAL,text:'%1.',alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:520,hanging:380}}}}]}))]},
   sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,bottom:1134,left:1134,right:1134}}},
-   footers:{default:new Footer({children:[new Paragraph({tabStops:[{type:TabStopType.RIGHT,position:W}],children:[new TextRun({text:title+'  |  Rev H, 2026-12-25',size:17,color:MUT}),new TextRun({children:['\tPage ',PageNumber.CURRENT,' of ',PageNumber.TOTAL_PAGES],size:17,color:MUT})]})]})},
+   footers:{default:new Footer({children:[new Paragraph({tabStops:[{type:TabStopType.RIGHT,position:W}],children:[new TextRun({text:title+'  |  Rev I, 2026-12-25',size:17,color:MUT}),new TextRun({children:['\tPage ',PageNumber.CURRENT,' of ',PageNumber.TOTAL_PAGES],size:17,color:MUT})]})]})},
    children:[...head,...(o.lead||[]).flat(9),...cont,...flat]}]});
  fs.writeFileSync(path.join(DOCS,file+'.docx'),await Packer.toBuffer(doc));toc=[];nbm=0;nn=0;console.log(file);}
 module.exports={H1,H2,P,UL,OL,CODE,T,NOTE,IMG,make};

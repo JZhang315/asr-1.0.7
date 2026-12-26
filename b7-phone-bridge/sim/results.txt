@@ -64,3 +64,13 @@ USB PLUG-IN  R42 ohm  cable uH  highest charger input voltage (limit 5.5 V)
                    1       0.5       5.25
                    1         1       5.25
                    1         2       5.36
+CALLER NUMBER PATH  f(Hz)  line->ADC dB  mains hum->ADC dB (parts at their tolerance limits)
+                 50        -61.9          -83.9
+                150        -45.8          -70.3
+                697        -35.2          -64.7
+               1200        -34.3          -63.8
+               1700        -34.0          -62.8
+               2200        -33.9          -61.7
+             ringing 90 V + hum 60 V, supply 3.3 V: amplifier output 0.58 to 2.52 V (must stay between 0 and the supply)
+             ringing 90 V + hum 60 V, supply 3.0 V: amplifier output 0.43 to 2.37 V (must stay between 0 and the supply)
+             1500 V pulse: amplifier input -0.4 to 3.9 V (limit -0.2 to 5.7 V, short)

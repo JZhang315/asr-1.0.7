@@ -1,0 +1,15 @@
+{
+  // Ctrl+Shift+B = build. All others: Terminal > Run Task...
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Setup: install SDK and compiler", "type": "shell", "command": "./setup.sh", "options": { "cwd": "${workspaceFolder}/firmware" }, "problemMatcher": [] },
+    { "label": "Build program", "type": "shell", "command": "./build.sh", "options": { "cwd": "${workspaceFolder}/firmware" }, "group": { "kind": "build", "isDefault": true }, "problemMatcher": { "base": "$gcc", "fileLocation": "absolute" } },
+    { "label": "Build program with log (debug)", "type": "shell", "command": "./build.sh debug", "options": { "cwd": "${workspaceFolder}/firmware" }, "group": "build", "problemMatcher": { "base": "$gcc", "fileLocation": "absolute" } },
+    { "label": "Write chip", "type": "shell", "command": "./flash.sh", "options": { "cwd": "${workspaceFolder}/firmware" }, "problemMatcher": [] },
+    { "label": "Write chip with log (debug)", "type": "shell", "command": "./flash.sh debug", "options": { "cwd": "${workspaceFolder}/firmware" }, "problemMatcher": [] },
+    { "label": "Show log", "type": "shell", "command": "./log.sh", "options": { "cwd": "${workspaceFolder}/firmware" }, "isBackground": true, "problemMatcher": [] },
+    { "label": "Test on PC", "type": "shell", "command": "tests/run.sh", "options": { "cwd": "${workspaceFolder}/firmware" }, "group": { "kind": "test", "isDefault": true }, "problemMatcher": "$gcc" },
+    { "label": "Build PC tests for debugger", "type": "shell", "command": "mkdir -p dev-env && gcc -g -O0 -Isrc tests/test_all.c src/line_dsp.c src/phone_fsm.c src/battery.c -lm -o dev-env/test_all", "options": { "cwd": "${workspaceFolder}/firmware" }, "problemMatcher": "$gcc" },
+    { "label": "Simulate circuit", "type": "shell", "command": "python3 run_sim.py", "options": { "cwd": "${workspaceFolder}/sim" }, "problemMatcher": [] }
+  ]
+}

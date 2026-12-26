@@ -1,14 +1,14 @@
-# Altium Designer files - B7 Phone Bridge, Rev H
+# Altium Designer files - B7 Phone Bridge, Rev I
 
 Open `B7-Phone-Bridge.PrjPcb` in Altium Designer. It contains:
 - `B7-Phone-Bridge.SchDoc` - the complete circuit, one A3 sheet, drawn with wires
-- `B7-Phone-Bridge.PcbDoc` - the finished PCB: 32 x 47 mm, 2 layers, 74 footprints, routed, ground areas poured, design rules set
+- `B7-Phone-Bridge.PcbDoc` - the finished PCB: 32 x 50 mm, 2 layers, 89 footprints, routed, ground areas poured, design rules set
 
 `schematic-preview.pdf` and `pcb-preview.png` show how it should look.
 
 ## Important: not yet opened in Altium itself
 These files were made by a program, on a computer without Altium. They were checked with KiCad's Altium reader:
-all 200 connected pins, 236 pads, 722 tracks, 114 vias and 74 parts are the same as in the original design.
+all 238 connected pins, 273 pads, 949 tracks, 146 vias and 89 parts are the same as in the original design.
 So do this first:
 1. Open the project. Compare with the two preview files.
 2. Schematic: Project > Validate PCB Project. PCB: Tools > Polygon Pours > Repour All, then Tools > Design Rule Check.
@@ -19,7 +19,7 @@ If a file does not open: File > Import Wizard > KiCad Design Files, and choose `
 
 ## Good to know
 - Libraries: Design > Make PCB Library and Design > Make Schematic Library create them from these files.
-- 15 part names are hidden on the silkscreen because there is no room. They are on the layer "Assembly Top".
+- 19 part names are hidden on the silkscreen because there is no room. They are on the layer "Assembly Top".
 - Rule `Isolation_LINE_to_USB_side` keeps 4 mm between the phone line and the USB side. Do not switch it off.
 - The antenna joins its feed and ground on purpose. Two rules allow this only for AE1.
 - There are no 3D models.
