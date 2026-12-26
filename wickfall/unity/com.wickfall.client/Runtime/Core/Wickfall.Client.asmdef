@@ -1,0 +1,10 @@
+{
+  "name": "Wickfall.Client",
+  "rootNamespace": "Wickfall",
+  "references": [],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "excludePlatforms": ["WebGL"],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}
