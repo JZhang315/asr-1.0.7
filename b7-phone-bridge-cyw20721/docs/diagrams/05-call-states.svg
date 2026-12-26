@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 820" width="1500" height="820" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="Call state machine"><title>Call state machine</title><defs><marker id="a1B2B2A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1B2B2A"/></marker><marker id="b1B2B2A" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1B2B2A"/></marker></defs><rect width="1500" height="820" fill="#FFFFFF"/>
+<rect x="100" y="100" width="300" height="130" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="250.0" y="152.2" font-size="26" fill="#1B2B2A" text-anchor="middle" font-weight="700">IDLE</text>
+<text x="250.0" y="183.7" font-size="17" fill="#5A6B69" text-anchor="middle">light off (a watch is connected)</text>
+<text x="250.0" y="204.9" font-size="17" fill="#5A6B69" text-anchor="middle">slow blink (no watch)</text>
+<rect x="1080" y="100" width="300" height="130" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="1230.0" y="152.2" font-size="26" fill="#1B2B2A" text-anchor="middle" font-weight="700">RINGING</text>
+<text x="1230.0" y="183.7" font-size="17" fill="#5A6B69" text-anchor="middle">all watches ring,</text>
+<text x="1230.0" y="204.9" font-size="17" fill="#5A6B69" text-anchor="middle">line not taken</text>
+<rect x="1080" y="560" width="300" height="130" rx="10" fill="#FDEFE6" stroke="#C2410C" stroke-width="2.5"/>
+<text x="1230.0" y="612.2" font-size="26" fill="#1B2B2A" text-anchor="middle" font-weight="700">ACTIVE</text>
+<text x="1230.0" y="643.7" font-size="17" fill="#5A6B69" text-anchor="middle">line taken, one watch</text>
+<text x="1230.0" y="665.0" font-size="17" fill="#5A6B69" text-anchor="middle">has the voice link</text>
+<rect x="100" y="560" width="300" height="130" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="250.0" y="612.2" font-size="26" fill="#1B2B2A" text-anchor="middle" font-weight="700">RELEASE</text>
+<text x="250.0" y="643.7" font-size="17" fill="#5A6B69" text-anchor="middle">line released,</text>
+<text x="250.0" y="665.0" font-size="17" fill="#5A6B69" text-anchor="middle">wait 1.5 s</text>
+<path d="M400,140 L1080,140" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="740" y="128.0" font-size="17" fill="#5A6B69" text-anchor="middle">ringing 15-70 Hz, two good windows of 0.2 s</text>
+<path d="M1080,195 L400,195" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="740" y="220.0" font-size="17" fill="#5A6B69" text-anchor="middle">no ring for 6.5 s: the caller gave up</text>
+<path d="M1190,230 L1190,560" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="1175" y="380.0" font-size="17" fill="#5A6B69" text-anchor="end">first watch answers,</text>
+<text x="1175" y="401.2" font-size="17" fill="#5A6B69" text-anchor="end">or button pressed</text>
+<path d="M1080,625 L400,625" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="740" y="585.0" font-size="17" fill="#5A6B69" text-anchor="middle">hang up on the watch, button, busy tone,</text>
+<text x="740" y="608.0" font-size="17" fill="#5A6B69" text-anchor="middle">20 s dial tone, or 15 s without voice link</text>
+<path d="M210,560 L210,230" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="195" y="400.0" font-size="17" fill="#5A6B69" text-anchor="end">1.5 s</text>
+<path d="M340,230 L340,420 L1120,420 L1120,560" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)"/>
+<text x="720" y="405.0" font-size="17" fill="#5A6B69" text-anchor="middle">number dialled on a watch, or button pressed</text>
+<rect x="480" y="650" width="520" height="90" rx="10" fill="#FFFFFF" stroke="#D5DEDC" stroke-width="1.5"/>
+<text x="740" y="685.0" font-size="17" fill="#1B2B2A" text-anchor="middle">Reject on one watch: only this watch stops ringing.</text>
+<text x="740" y="712.0" font-size="17" fill="#5A6B69" text-anchor="middle">The others and the wired telephone ring on.</text>
+</svg>

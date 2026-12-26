@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 640" width="1500" height="640" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="Who has the call: four watches"><title>Who has the call: four watches</title><defs></defs><rect width="1500" height="640" fill="#FFFFFF"/>
+<text x="430" y="50.0" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">B7 no. 1</text>
+<text x="710" y="50.0" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">B7 no. 2</text>
+<text x="990" y="50.0" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">B7 no. 3</text>
+<text x="1270" y="50.0" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">B7 no. 4</text>
+<rect x="40" y="80" width="230" height="86" rx="10" fill="#FDEFE6" stroke="#C2410C" stroke-width="2.5"/>
+<text x="155.0" y="129.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Telephone rings</text>
+<rect x="310" y="80" width="240" height="86" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="430.0" y="129.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">rings</text>
+<rect x="590" y="80" width="240" height="86" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="710.0" y="129.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">rings</text>
+<rect x="870" y="80" width="240" height="86" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="990.0" y="129.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">rings</text>
+<rect x="1150" y="80" width="240" height="86" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="1270.0" y="129.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">rings</text>
+<rect x="40" y="190" width="230" height="86" rx="10" fill="#FDEFE6" stroke="#C2410C" stroke-width="2.5"/>
+<text x="155.0" y="239.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">No. 3 rejects</text>
+<rect x="310" y="190" width="240" height="86" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="430.0" y="239.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">rings</text>
+<rect x="590" y="190" width="240" height="86" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="710.0" y="239.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">rings</text>
+<rect x="870" y="190" width="240" height="86" rx="10" fill="#F3F6F5" stroke="#5A6B69" stroke-width="2.5"/>
+<text x="990.0" y="239.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">silent</text>
+<rect x="1150" y="190" width="240" height="86" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="1270.0" y="239.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">rings</text>
+<rect x="40" y="300" width="230" height="86" rx="10" fill="#FDEFE6" stroke="#C2410C" stroke-width="2.5"/>
+<text x="155.0" y="349.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">No. 2 answers</text>
+<rect x="310" y="300" width="240" height="86" rx="10" fill="#F3F6F5" stroke="#5A6B69" stroke-width="2.5"/>
+<text x="430.0" y="349.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">call is gone</text>
+<rect x="590" y="300" width="240" height="86" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="710.0" y="339.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">HAS THE CALL</text>
+<text x="710.0" y="363.5" font-size="16" fill="#5A6B69" text-anchor="middle">voice, hang up, keys</text>
+<rect x="870" y="300" width="240" height="86" rx="10" fill="#F3F6F5" stroke="#5A6B69" stroke-width="2.5"/>
+<text x="990.0" y="349.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">call is gone</text>
+<rect x="1150" y="300" width="240" height="86" rx="10" fill="#F3F6F5" stroke="#5A6B69" stroke-width="2.5"/>
+<text x="1270.0" y="349.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">call is gone</text>
+<rect x="40" y="410" width="230" height="86" rx="10" fill="#FDEFE6" stroke="#C2410C" stroke-width="2.5"/>
+<text x="155.0" y="459.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">No. 2 hangs up</text>
+<rect x="310" y="410" width="240" height="86" rx="10" fill="#F3F6F5" stroke="#5A6B69" stroke-width="2.5"/>
+<text x="430.0" y="459.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">ready</text>
+<rect x="590" y="410" width="240" height="86" rx="10" fill="#F3F6F5" stroke="#5A6B69" stroke-width="2.5"/>
+<text x="710.0" y="459.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">ready</text>
+<rect x="870" y="410" width="240" height="86" rx="10" fill="#F3F6F5" stroke="#5A6B69" stroke-width="2.5"/>
+<text x="990.0" y="459.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">ready</text>
+<rect x="1150" y="410" width="240" height="86" rx="10" fill="#F3F6F5" stroke="#5A6B69" stroke-width="2.5"/>
+<text x="1270.0" y="459.5" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">ready</text>
+<text x="750" y="560.0" font-size="19" fill="#1B2B2A" text-anchor="middle" font-weight="700">Only the watch with the call can talk, hang up and send number keys. The others cannot listen.</text>
+<text x="750" y="595.0" font-size="18" fill="#5A6B69" text-anchor="middle">A 5th watch can be paired: it takes the place of the watch that was not used for the longest time.</text>
+</svg>

@@ -1,0 +1,6 @@
+firmware/dev-env/
+firmware/build/
+evaluation/tools/
+evaluation/examples/
+evaluation/manuals/
+__pycache__/

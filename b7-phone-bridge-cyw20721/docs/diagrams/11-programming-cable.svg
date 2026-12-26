@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 640" width="1400" height="640" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="Programming cable on J4"><title>Programming cable on J4</title><defs><marker id="a0F766E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F766E"/></marker><marker id="b0F766E" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#0F766E"/></marker><marker id="a1B2B2A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1B2B2A"/></marker><marker id="b1B2B2A" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1B2B2A"/></marker></defs><rect width="1400" height="640" fill="#FFFFFF"/>
+<rect x="40" y="170" width="220" height="230" rx="10" fill="#F3F6F5" stroke="#1B2B2A" stroke-width="2.5"/>
+<text x="150.0" y="271.6" font-size="24" fill="#1B2B2A" text-anchor="middle" font-weight="700">Computer</text>
+<text x="150.0" y="300.6" font-size="17" fill="#5A6B69" text-anchor="middle">runs flash.sh or</text>
+<text x="150.0" y="321.8" font-size="17" fill="#5A6B69" text-anchor="middle">flash.bat</text>
+<rect x="330" y="170" width="270" height="230" rx="10" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<text x="465.0" y="272.1" font-size="22" fill="#1B2B2A" text-anchor="middle" font-weight="700">3.3 V serial cable</text>
+<text x="465.0" y="298.6" font-size="16" fill="#5A6B69" text-anchor="middle">FTDI TTL-232R-3V3</text>
+<text x="465.0" y="318.6" font-size="16" fill="#5A6B69" text-anchor="middle">or the same pin order</text>
+<rect x="780" y="90" width="250" height="430" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="905" y="125.0" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">J4 on the board</text>
+<path d="M260,285 L330,285" fill="none" stroke="#1B2B2A" stroke-width="2.5" marker-end="url(#a1B2B2A)" marker-start="url(#b1B2B2A)"/>
+<text x="295" y="273.0" font-size="16" fill="#5A6B69" text-anchor="middle">USB</text>
+<path d="M600,285 L640,285 L640,170 L740,170" fill="none" stroke="#1B2B2A" stroke-width="4"/>
+<rect x="740" y="159" width="22" height="22" rx="2" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<path d="M762,170 L790,170" fill="none" stroke="#1B2B2A" stroke-width="2"/>
+<text x="800" y="177.0" font-size="20" fill="#1B2B2A" text-anchor="start" font-weight="700">1  GND</text>
+<text x="728" y="160.0" font-size="15" fill="#5A6B69" text-anchor="end">black</text>
+<path d="M600,285 L640,285 L640,230 L740,230" fill="none" stroke="#7A4A21" stroke-width="4"/>
+<rect x="740" y="219" width="22" height="22" rx="11" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<path d="M762,230 L790,230" fill="none" stroke="#1B2B2A" stroke-width="2"/>
+<text x="800" y="237.0" font-size="20" fill="#1B2B2A" text-anchor="start">2  CTS</text>
+<text x="728" y="220.0" font-size="15" fill="#5A6B69" text-anchor="end">brown</text>
+<path d="M600,285 L640,285 L640,290 L740,290" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="740" y="279" width="22" height="22" rx="11" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<path d="M762,290 L790,290" fill="none" stroke="#1B2B2A" stroke-width="2"/>
+<text x="800" y="297.0" font-size="20" fill="#1B2B2A" text-anchor="start">3  not used</text>
+<text x="728" y="280.0" font-size="15" fill="#5A6B69" text-anchor="end">red (5 V)</text>
+<path d="M600,285 L640,285 L640,350 L740,350" fill="none" stroke="#C2410C" stroke-width="4"/>
+<rect x="740" y="339" width="22" height="22" rx="11" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<path d="M762,350 L790,350" fill="none" stroke="#1B2B2A" stroke-width="2"/>
+<text x="800" y="357.0" font-size="20" fill="#1B2B2A" text-anchor="start">4  TXD</text>
+<text x="728" y="340.0" font-size="15" fill="#5A6B69" text-anchor="end">orange</text>
+<path d="M600,285 L640,285 L640,410 L740,410" fill="none" stroke="#9A7B00" stroke-width="4"/>
+<rect x="740" y="399" width="22" height="22" rx="11" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<path d="M762,410 L790,410" fill="none" stroke="#1B2B2A" stroke-width="2"/>
+<text x="800" y="417.0" font-size="20" fill="#1B2B2A" text-anchor="start">5  RXD</text>
+<text x="728" y="400.0" font-size="15" fill="#5A6B69" text-anchor="end">yellow</text>
+<path d="M600,285 L640,285 L640,470 L740,470" fill="none" stroke="#1E7F3C" stroke-width="4"/>
+<rect x="740" y="459" width="22" height="22" rx="11" fill="#FFFFFF" stroke="#1B2B2A" stroke-width="2.5"/>
+<path d="M762,470 L790,470" fill="none" stroke="#1B2B2A" stroke-width="2"/>
+<text x="800" y="477.0" font-size="20" fill="#1B2B2A" text-anchor="start">6  RTS</text>
+<text x="728" y="460.0" font-size="15" fill="#5A6B69" text-anchor="end">green</text>
+<rect x="1130" y="160" width="240" height="130" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1250.0" y="203.4" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">RST and GND pads</text>
+<text x="1250.0" y="227.4" font-size="15" fill="#5A6B69" text-anchor="middle">touch together when the</text>
+<text x="1250.0" y="246.1" font-size="15" fill="#5A6B69" text-anchor="middle">script asks: the chip waits</text>
+<text x="1250.0" y="264.9" font-size="15" fill="#5A6B69" text-anchor="middle">for a program</text>
+<path d="M1130,225 L1030,225" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<rect x="1130" y="330" width="240" height="110" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1250.0" y="382.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">USB-C or battery</text>
+<text x="1250.0" y="406.1" font-size="15" fill="#5A6B69" text-anchor="middle">must power the board</text>
+<path d="M1130,385 L1030,385" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="700" y="580.0" font-size="20" fill="#C2410C" text-anchor="middle" font-weight="700">Use only a 3.3 V cable. The 5 V wire of the cable is not connected on the board. Unplug the telephone line first.</text>
+</svg>

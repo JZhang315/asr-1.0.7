@@ -1,0 +1,6 @@
+tools/btsdk-utils 16ffdf919255e6fb3a2a3c6bc0f6225d9b75c45d 2025-07-16
+tools/btsdk-host-apps-bt-ble b1b3b642255f11dab58b3aecf52a151be29c57a5 2025-07-16
+examples/mtb-example-btsdk-audio-gateway 0c88fddcd28a951f19bb88b7ecd6bce5123d75ad 2023-03-17
+examples/mtb-examples-CYW920721B2EVK-02-btsdk-audio 7831eff34cc2a4488ba46685b31c1784913ebc5d 2020-08-18
+examples/TARGET_CYW920721M2EVK-02 3884502c63160557f0eb1eb67c319b3a9aede471 2024-06-28
+manuals/btsdk-docs 88aa885706e69db030cbcf8128b50dcc008c3afd 2025-12-19

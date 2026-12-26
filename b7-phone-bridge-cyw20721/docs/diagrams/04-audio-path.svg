@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 660" width="1700" height="660" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="Audio path with echo canceller"><title>Audio path with echo canceller</title><defs><marker id="a0F766E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F766E"/></marker><marker id="b0F766E" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#0F766E"/></marker><marker id="a6D3FC0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6D3FC0"/></marker><marker id="b6D3FC0" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#6D3FC0"/></marker><marker id="aC2410C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C2410C"/></marker><marker id="bC2410C" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#C2410C"/></marker></defs><rect width="1700" height="660" fill="#FFFFFF"/>
+<rect x="500" y="30" width="800" height="600" rx="16" fill="#E6F4F1" stroke="#0F766E" stroke-width="2" stroke-dasharray="10 7"/>
+<text x="900" y="62.0" font-size="20" fill="#0F766E" text-anchor="middle" font-weight="700">Program in U1 (8 kHz, 16 bit)</text>
+<rect x="30" y="250" width="130" height="160" rx="10" fill="#FDEFE6" stroke="#C2410C" stroke-width="2.5"/>
+<text x="95.0" y="324.0" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Phone</text>
+<text x="95.0" y="349.0" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">line</text>
+<rect x="220" y="110" width="220" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="330.0" y="142.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">U7 + U5B + U2 in</text>
+<text x="330.0" y="166.8" font-size="15" fill="#5A6B69" text-anchor="middle">bridge R45, R46 takes</text>
+<text x="330.0" y="185.5" font-size="15" fill="#5A6B69" text-anchor="middle">out most of our voice</text>
+<rect x="220" y="460" width="220" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="330.0" y="502.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">U2 out + U5A + U6</text>
+<text x="330.0" y="526.1" font-size="15" fill="#5A6B69" text-anchor="middle">numbers to line voice</text>
+<rect x="530" y="110" width="140" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="600.0" y="152.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Subtract</text>
+<text x="600.0" y="176.1" font-size="15" fill="#5A6B69" text-anchor="middle">minus echo copy</text>
+<rect x="730" y="110" width="180" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="820.0" y="142.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Echo suppressor</text>
+<text x="820.0" y="166.8" font-size="15" fill="#5A6B69" text-anchor="middle">only when you</text>
+<text x="820.0" y="185.5" font-size="15" fill="#5A6B69" text-anchor="middle">talk alone</text>
+<rect x="970" y="110" width="160" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1050.0" y="152.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Gain + limiter</text>
+<text x="1050.0" y="176.1" font-size="15" fill="#5A6B69" text-anchor="middle">LINE_RX_DIG_DB</text>
+<rect x="1160" y="110" width="120" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1220.0" y="142.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">8 to 16</text>
+<text x="1220.0" y="166.8" font-size="15" fill="#5A6B69" text-anchor="middle">kHz, if the</text>
+<text x="1220.0" y="185.5" font-size="15" fill="#5A6B69" text-anchor="middle">watch can</text>
+<rect x="530" y="280" width="210" height="100" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="635.0" y="317.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Echo filter</text>
+<text x="635.0" y="341.8" font-size="15" fill="#5A6B69" text-anchor="middle">256 taps = 32 ms,</text>
+<text x="635.0" y="360.5" font-size="15" fill="#5A6B69" text-anchor="middle">learns the line</text>
+<rect x="800" y="280" width="180" height="100" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="890.0" y="317.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Tone detector</text>
+<text x="890.0" y="341.8" font-size="15" fill="#5A6B69" text-anchor="middle">busy, dial and</text>
+<text x="890.0" y="360.5" font-size="15" fill="#5A6B69" text-anchor="middle">ringing tone</text>
+<rect x="1030" y="280" width="220" height="100" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1140.0" y="317.8" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Delay finder</text>
+<text x="1140.0" y="341.8" font-size="15" fill="#5A6B69" text-anchor="middle">0 to 64 ms, so that a</text>
+<text x="1140.0" y="360.5" font-size="15" fill="#5A6B69" text-anchor="middle">short filter is enough</text>
+<rect x="530" y="460" width="190" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="625.0" y="502.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">Limiter + DTMF</text>
+<text x="625.0" y="526.1" font-size="15" fill="#5A6B69" text-anchor="middle">protects the line</text>
+<rect x="1160" y="460" width="120" height="90" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1220.0" y="502.1" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">16 to 8</text>
+<text x="1220.0" y="526.1" font-size="15" fill="#5A6B69" text-anchor="middle">kHz</text>
+<rect x="1430" y="250" width="240" height="160" rx="10" fill="#F1EBFB" stroke="#6D3FC0" stroke-width="2.5"/>
+<text x="1550.0" y="308.4" font-size="20" fill="#1B2B2A" text-anchor="middle" font-weight="700">TalkBand B7</text>
+<text x="1550.0" y="332.4" font-size="15" fill="#5A6B69" text-anchor="middle">the one that has</text>
+<text x="1550.0" y="351.1" font-size="15" fill="#5A6B69" text-anchor="middle">the call (HFP voice link,</text>
+<text x="1550.0" y="369.9" font-size="15" fill="#5A6B69" text-anchor="middle">mSBC or CVSD)</text>
+<path d="M160,290 L190,290 L190,155 L220,155" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M440,155 L530,155" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M670,155 L730,155" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M910,155 L970,155" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M1130,155 L1160,155" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M1280,155 L1370,155 L1370,300 L1430,300" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<path d="M1430,360 L1370,360 L1370,505 L1280,505" fill="none" stroke="#6D3FC0" stroke-width="2.5" marker-end="url(#a6D3FC0)"/>
+<path d="M1160,505 L720,505" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M530,505 L440,505" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M220,505 L190,505 L190,370 L160,370" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)"/>
+<path d="M625,460 L625,380" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="640" y="427.0" font-size="16" fill="#0F766E" text-anchor="start">what we send</text>
+<path d="M605,280 L605,200" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="618" y="250.0" font-size="16" fill="#0F766E" text-anchor="start">echo copy</text>
+<path d="M700,155 L700,232 L890,232" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+<path d="M890,232 L890,280" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M330,460 L330,200" fill="none" stroke="#C2410C" stroke-width="2.5" marker-end="url(#aC2410C)" stroke-dasharray="8 6"/>
+<text x="342" y="335.0" font-size="16" fill="#C2410C" text-anchor="start">rest of the echo</text>
+</svg>

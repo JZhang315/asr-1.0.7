@@ -1,0 +1,76 @@
+OFF-HOOK DC  CTR  I(mA)  V tip-ring  V line side  RX emitter V  LED drive V  RX out V  TX LED mA
+             1.3     18      5.30         3.15         0.11         1.71       1.59      2.35
+             1.3     25      6.25         3.83         0.18         1.71       1.59      2.35
+             1.3     35      7.57         4.79         0.29         1.71       1.59      2.35
+             1.3     50      9.51         6.21         0.47         1.71       1.59      2.35
+             1.3     80     13.32         8.98         0.86         1.71       1.59      2.35
+             2.6     18      5.05         2.90         0.18         1.71       1.59      2.35
+             2.6     25      6.00         3.59         0.31         1.71       1.59      2.35
+             2.6     35      7.32         4.55         0.52         1.71       1.59      2.35
+             2.6     50      9.27         5.96         0.87         1.71       1.59      2.35
+             2.6     80     13.08         8.74         1.64         1.71       1.59      2.35
+AUDIO (25 mA)  CTR line  f(Hz)  TX DAC->line dB  RX line->ADC dB  echo DAC->ADC dB  return loss dB  separation dB
+                1.3 600     300         -11.0            -6.3            -59.5             28.6           42.2
+                1.3 600    1000         -11.0            -6.2            -64.1             39.0           46.8
+                1.3 600    3400         -11.2            -6.4            -65.3             49.0           47.7
+                1.3 900     300          -9.4            -6.3            -31.1             13.8           15.4
+                1.3 900    1000          -9.4            -6.2            -31.0             14.0           15.4
+                1.3 900    3400          -9.6            -6.4            -31.4             14.0           15.4
+                1.3 CN      300          -9.5            -6.3            -31.4             14.6           15.6
+                1.3 CN     1000          -9.7            -6.2            -30.3             13.6           14.4
+                1.3 CN     3400         -11.3            -6.4            -26.9              9.4            9.2
+                1.3 EU      300          -9.0            -6.3            -28.7             11.9           13.4
+                1.3 EU     1000          -9.4            -6.2            -28.2             11.4           12.6
+                1.3 EU     3400         -12.0            -6.4            -27.0              9.4            8.6
+                2.6 600     300          -5.1            -0.7            -47.2             28.7           41.5
+                2.6 600    1000          -5.1            -0.6            -52.2             38.4           46.5
+                2.6 600    3400          -5.3            -0.8            -53.6             44.7           47.5
+                2.6 900     300          -3.5            -0.7            -19.6             13.6           15.4
+                2.6 900    1000          -3.5            -0.6            -19.6             13.8           15.4
+                2.6 900    3400          -3.7            -0.8            -20.0             13.8           15.4
+                2.6 CN      300          -3.6            -0.7            -19.9             14.3           15.6
+                2.6 CN     1000          -3.8            -0.6            -18.9             13.5           14.5
+                2.6 CN     3400          -5.4            -0.8            -15.5              9.4            9.2
+                2.6 EU      300          -3.1            -0.7            -17.3             11.7           13.5
+                2.6 EU     1000          -3.5            -0.6            -16.7             11.3           12.6
+                2.6 EU     3400          -6.1            -0.8            -15.6              9.5            8.7
+--- supply of the chip 3.3 V (normal)
+DISTORTION  dir  CTR  loop mA   test level   THD %   output Vpp
+            tx   1.3     20       1.41 Vpk     1.71     0.78
+            tx   1.3     50       1.41 Vpk     1.71      0.8
+            tx   2.6     20       1.41 Vpk     1.46     1.54
+            tx   2.6     50       1.41 Vpk     1.46     1.59
+            rx   1.3     20       0.35 Vpk     1.97     0.31
+            rx   1.3     50       0.35 Vpk     0.46     0.44
+            rx   2.6     20       0.35 Vpk     2.34     0.57
+            rx   2.6     50       0.35 Vpk     0.49     0.85
+--- supply of the chip 3.1 V (battery nearly empty)
+DISTORTION  dir  CTR  loop mA   test level   THD %   output Vpp
+            tx   1.3     20       1.41 Vpk     1.99     0.77
+            tx   1.3     50       1.41 Vpk     1.99      0.8
+            tx   2.6     20       1.41 Vpk     1.75     1.53
+            tx   2.6     50       1.41 Vpk     1.74     1.57
+            rx   1.3     20       0.35 Vpk     1.94     0.31
+            rx   1.3     50       0.35 Vpk     0.45     0.44
+            rx   2.6     20       0.35 Vpk     2.28     0.58
+            rx   2.6     50       0.35 Vpk     0.48     0.85
+RING DETECT  Vrms  Hz  LED peak(mA)  (need >=0.35)
+               40  20     0.68
+               75  25     1.57
+               90  25     1.88
+               90  50     3.25
+USB PLUG-IN  R42 ohm  cable uH  highest charger input voltage (limit of TP4054: 8 V)
+                0.02         1       9.27   <- without R42
+                   1       0.5       5.25
+                   1         1       5.36
+                   1         2       5.91
+CALLER NUMBER PATH  f(Hz)  line->ADC dB  mains hum->ADC dB (parts at their tolerance limits)
+                 50        -58.1          -80.2
+                150        -41.8          -66.4
+                697        -30.2          -59.7
+               1200        -29.0          -58.5
+               1700        -28.6          -57.4
+               2200        -28.5          -56.3
+             ringing 90 V + hum 60 V, supply 3.3 V: amplifier output 0.58 to 2.52 V (must stay between 0 and the supply)
+             ringing 90 V + hum 60 V, supply 3.0 V: amplifier output 0.43 to 2.37 V (must stay between 0 and the supply)
+             1500 V pulse: amplifier input -0.4 to 3.9 V (limit -0.2 to 5.7 V, short)

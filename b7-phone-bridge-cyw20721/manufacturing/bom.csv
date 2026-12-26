@@ -1,0 +1,75 @@
+Comment,Designator,Footprint,Qty,Suggested part,Function
+RJ11 6P4C,J1,RJ14_Connfly_DS1133-S4_Horizontal,1,DS1133-S4 or equal,"Phone line socket, centre pair used"
+250V 120mA PTC,RT1,PTC_Radial_P5.08mm,1,TRF250-120 or equal,"Telecom resettable fuse, 250 V"
+P3100SC,D1,D_SMB,1,Littelfuse P3100SCLRP (P3100SB is obsolete),"Thyristor surge protector, 275 V standoff"
+100nF 250V X7R,C1,C_1206_3216Metric,1,,
+22k,R1,R_1206_3216Metric,1,,
+LTV-354T,U4,SO-4_4.4x3.6mm_P2.54mm,1,LTV-354T / EL354N,"AC-input optocoupler, ring detect"
+AQY214S,K1,SO-4_4.4x4.3mm_P2.54mm,1,AQY214S / APY214S / GAQY214S,"PhotoMOS 400 V, hook switch"
+MB6S,BR1,TO-269AA,1,MB6S,Bridge 600 V
+SMF18A,D2,D_SOD-123F,1,SMF18A (SOD-123FL),Clamp during hook transition
+4.7k,R4,R_0603_1608Metric,1,,
+3.3k,R5,R_0603_1608Metric,1,,
+22uF 25V,C4,C_1206_3216Metric,1,,
+BCX56,Q1,SOT-89-3,1,BCX56 (SOT-89),Holds DC loop current
+22R 1/4W,R6,R_1206_3216Metric,1,,
+10uF 25V,C5,C_1206_3216Metric,1,,
+820R 1%,R40,R_0603_1608Metric,1,,
+3.3k 1%,R41,R_0603_1608Metric,1,,
+EL357N-B,U7,SO-4_4.4x3.6mm_P2.54mm,1,EL357N(B)(TA)-G or LTV-357T-B,"Voice line to chip, by light"
+EL357N-B,U6,SO-4_4.4x3.6mm_P2.54mm,1,EL357N(B)(TA)-G or LTV-357T-B,"Voice chip to line, by light"
+100R 1%,R45,R_0603_1608Metric,1,,
+1k 1%,R46,R_0603_1608Metric,1,,
+10uF 10V,"C48,C82,C14",C_0603_1608Metric,3,,
+220R 1%,R37,R_0402_1005Metric,1,,
+330R,"R38,R3",R_0402_1005Metric,2,,
+100nF 16V,"C24,C23,C63,C64,C65,C66,C79,C73,C46,C55",C_0402_1005Metric,10,,
+100k,"R9,R51,R52",R_0402_1005Metric,3,,
+10k 1%,R11,R_0402_1005Metric,1,,
+2k 1%,R12,R_0402_1005Metric,1,,
+2.2uF 6.3V,"C26,C7,C62",C_0402_1005Metric,3,,
+10k,"R24,R25,R59,R63",R_0402_1005Metric,4,,
+4.7uF 6.3V,"C25,C60,C76,C72",C_0402_1005Metric,4,,
+1k,"R21,R31,R32,R23,R19,R53",R_0402_1005Metric,6,,
+1nF,"C8,C78",C_0402_1005Metric,2,,
+LMV358,U5,VSSOP-8_3.0x3.0mm_P0.65mm,1,LMV358IDGK or equal (VSSOP-8),"Dual rail-to-rail op-amp, 3.3 V"
+1.5nF,C21,C_0402_1005Metric,1,,
+22k 1%,"R33,R34",R_0402_1005Metric,2,,
+3.3k 1%,"R35,R36",R_0402_1005Metric,2,,
+5.6k,R22,R_0402_1005Metric,1,,
+10uF 6.3V,"C22,C61,C83",C_0603_1608Metric,3,,
+CYW20721B2KUMLG,U1,QFN-40-1EP_5x5mm_P0.4mm_EP3.6x3.6mm_ThermalVias,1,Infineon CYW20721B2KUMLG (LCSC C5690543),"Bluetooth 5 Classic + LE chip with Cortex-M4F processor 96 MHz, 1 MB flash, 512 KB RAM. No Wi-Fi"
+24MHz 8pF 10ppm,Y1,Crystal_SMD_3225-4Pin_3.2x2.5mm,1,"24 MHz, CL 8 pF, ESR below 60 ohm, 10 ppm, 3.2x2.5 mm",Crystal
+10pF C0G,"C70,C71,C57",C_0402_1005Metric,3,,
+2.2uH,L1,L_0805_2012Metric,1,"2.2 uH 0805, 100 mA or more, 0.3 ohm or less",Coil of the 1.2 V converter in U1
+47k 1%,"R61,R62",R_0402_1005Metric,2,,
+15k,R64,R_0402_1005Metric,1,,
+47k,R2,R_0402_1005Metric,1,,
+GREEN,D4,LED_0603_1608Metric,1,,
+BUTTON,SW1,SW_SPST_B3U-1000P,1,B3U-1000P or equal,Answer / hang up; hold to pair or switch off
+0R,L2,L_0402_1005Metric,1,0R 0402,Antenna tuning: 0R or a small coil
+0R,R44,R_0402_1005Metric,1,,
+U.FL,J3,U.FL_Hirose_U.FL-R-SMT-1_Vertical,1,Hirose U.FL-R-SMT-1(10) (LCSC C88373) or IPEX 20279-001E,Connector for an external 2.4 GHz antenna (U.FL / IPEX 1 / MHF1)
+ES8311,U2,WQFN-20-1EP_3x3mm_P0.4mm_EP1.7x1.7mm_ThermalVias,1,Everest ES8311 (LCSC C962342),"Voice converter (audio codec), mono"
+10R,R66,R_0402_1005Metric,1,,
+1uF 6.3V,"C74,C75,C77,C54",C_0402_1005Metric,4,,
+4.7k,"R67,R68,R54",R_0402_1005Metric,3,,
+1R,R42,R_0603_1608Metric,1,,
+4.7uF 10V,C47,C_0603_1608Metric,1,,
+TP4054,U10,SOT-23-5,1,TP4054 (SOT-23-5),"Lithium battery charger, 4.2 V"
+5.1k 1%,R65,R_0402_1005Metric,1,,
+B5819WS,D7,D_SOD-323,1,B5819WS (SOD-323),USB feeds the board
+AO3401A,Q2,SOT-23,1,AO3401A,Battery feeds the board when USB is missing
+ME6211C33M5G,U11,SOT-23-5,1,ME6211C33M5G-N (LCSC C82942),"3.3 V regulator, 500 mA"
+3.7V Li-ion,BT1,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,1,JST B2B-PH-K-S (2.0 mm),"Battery socket; battery: 3.7 V lithium, 500 to 1200 mAh"
+XB5353A,U8,SOT-23-5,1,XySemi XB5353A (LCSC C80628),"Battery protection: over-charge, over-discharge, short circuit, reversed battery"
+100R,R43,R_0402_1005Metric,1,,
+470pF X1/Y2,"C49,C50",Cap_Safety_2211,2,Murata GA352QR7GF471KW01L (LCSC C441863),Caller number: safety capacitor across the isolation gap
+2.2M 1%,"R47,R48",R_1206_3216Metric,2,,
+BAV99DW,D6,SOT-363_SC-70-6,1,BAV99DW (SOT-363),Protects the inputs of U9
+LMV321,U9,SOT-353_SC-70-5,1,LMV321IDCKR (SC-70-5),Caller number amplifier
+100k 1%,"R49,R50",R_0402_1005Metric,2,,
+22pF,C56,C_0402_1005Metric,1,,
+47nF,C53,C_0402_1005Metric,1,,
+USB-C,J2,USB_C_Receptacle_HRO_TYPE-C-31-M-12,1,TYPE-C-31-M-12,5 V power
+5.1k,"R17,R18",R_0402_1005Metric,2,,

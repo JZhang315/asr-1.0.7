@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 800" width="1500" height="800" font-family="Arial, Liberation Sans, sans-serif" role="img" aria-label="Power diagram: USB, battery, charger and supplies"><title>Power diagram: USB, battery, charger and supplies</title><defs><marker id="a0F766E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F766E"/></marker><marker id="b0F766E" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#0F766E"/></marker></defs><rect width="1500" height="800" fill="#FFFFFF"/>
+<rect x="40" y="80" width="190" height="110" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="135.0" y="131.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">J2 USB-C</text>
+<text x="135.0" y="157.1" font-size="16" fill="#5A6B69" text-anchor="middle">5 V input</text>
+<rect x="310" y="80" width="190" height="110" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="405.0" y="123.1" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">R42 + C47</text>
+<text x="405.0" y="148.3" font-size="15" fill="#5A6B69" text-anchor="middle">stop voltage peaks</text>
+<text x="405.0" y="167.1" font-size="15" fill="#5A6B69" text-anchor="middle">when USB is plugged in</text>
+<rect x="600" y="80" width="200" height="110" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="700.0" y="132.8" font-size="22" fill="#1B2B2A" text-anchor="middle" font-weight="700">D7</text>
+<text x="700.0" y="159.3" font-size="15" fill="#5A6B69" text-anchor="middle">USB feeds the board</text>
+<rect x="310" y="270" width="190" height="110" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="405.0" y="313.1" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">U10 TP4054</text>
+<text x="405.0" y="338.3" font-size="15" fill="#5A6B69" text-anchor="middle">charger, about 200 mA,</text>
+<text x="405.0" y="357.1" font-size="15" fill="#5A6B69" text-anchor="middle">switched by U1</text>
+<rect x="600" y="430" width="200" height="110" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="700.0" y="473.4" font-size="22" fill="#1B2B2A" text-anchor="middle" font-weight="700">Q2</text>
+<text x="700.0" y="499.9" font-size="15" fill="#5A6B69" text-anchor="middle">battery feeds the board</text>
+<text x="700.0" y="518.6" font-size="15" fill="#5A6B69" text-anchor="middle">only when USB is out</text>
+<rect x="40" y="430" width="190" height="110" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="135.0" y="482.4" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">BT1 battery</text>
+<text x="135.0" y="507.7" font-size="15" fill="#5A6B69" text-anchor="middle">one lithium cell 3.7 V</text>
+<rect x="310" y="430" width="190" height="110" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<text x="405.0" y="473.1" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">U8 XB5353A</text>
+<text x="405.0" y="498.3" font-size="15" fill="#5A6B69" text-anchor="middle">protection: too full,</text>
+<text x="405.0" y="517.1" font-size="15" fill="#5A6B69" text-anchor="middle">too empty, short circuit</text>
+<rect x="880" y="250" width="180" height="120" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="970.0" y="306.8" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">U11 ME6211</text>
+<text x="970.0" y="332.1" font-size="16" fill="#5A6B69" text-anchor="middle">regulator 3.3 V</text>
+<path d="M230,135 L310,135" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M500,135 L600,135" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M405,190 L405,270" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M405,380 L405,430" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="418" y="412.0" font-size="16" fill="#0F766E" text-anchor="start">charges</text>
+<path d="M230,485 L310,485" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)" marker-start="url(#b0F766E)"/>
+<path d="M500,485 L600,485" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="548" y="475.0" font-size="16" fill="#0F766E" text-anchor="middle">VBAT</text>
+<path d="M700,190 L700,430" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)" stroke-dasharray="7 6"/>
+<text x="715" y="330.0" font-size="16" fill="#0F766E" text-anchor="start">switches Q2 off</text>
+<path d="M800,135 L840,135 L840,310" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+<path d="M800,485 L840,485 L840,310" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+<path d="M840,310 L880,310" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<text x="850" y="235.0" font-size="16" fill="#0F766E" text-anchor="start">SYS</text>
+<rect x="1160" y="60" width="300" height="100" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1310.0" y="107.5" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">U1, U2, U4, U7</text>
+<text x="1310.0" y="132.7" font-size="15" fill="#5A6B69" text-anchor="middle">+3V3, always on</text>
+<rect x="1160" y="190" width="300" height="100" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1310.0" y="237.4" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">Radio and core of U1</text>
+<text x="1310.0" y="262.7" font-size="15" fill="#5A6B69" text-anchor="middle">1.2 V, made inside U1 with L1</text>
+<rect x="1160" y="320" width="300" height="100" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1310.0" y="367.4" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">VA: amplifier U5</text>
+<text x="1310.0" y="392.7" font-size="15" fill="#5A6B69" text-anchor="middle">from U1, only while the line is taken</text>
+<rect x="1160" y="450" width="300" height="100" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="2.5"/>
+<text x="1310.0" y="497.4" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">VC: amplifier U9</text>
+<text x="1310.0" y="522.7" font-size="15" fill="#5A6B69" text-anchor="middle">from U1, only while the line is free</text>
+<path d="M1060,310 L1110,310" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+<path d="M1110,310 L1110,110 L1160,110" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M1110,310 L1110,240 L1160,240" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M1110,310 L1110,370 L1160,370" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<path d="M1110,310 L1110,500 L1160,500" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#a0F766E)"/>
+<rect x="40" y="590" width="1420" height="70" rx="12" fill="#FFFFFF" stroke="#C2410C" stroke-width="2"/>
+<text x="750" y="633.0" font-size="21" fill="#C2410C" text-anchor="middle" font-weight="700">Never connect +5 V to VBAT. The battery would charge without control and could burn.</text>
+<rect x="40" y="680" width="1420" height="100" rx="12" fill="#FDEFE6" stroke="#C2410C" stroke-width="2" stroke-dasharray="10 7"/>
+<text x="750" y="720.0" font-size="21" fill="#1B2B2A" text-anchor="middle" font-weight="700">The telephone line side takes its own power from the telephone line.</text>
+<text x="750" y="752.0" font-size="18" fill="#5A6B69" text-anchor="middle">There is no wire between the two sides. Light crosses (U4, U6, U7, K1); C49 and C50 are safety capacitors.</text>
+</svg>

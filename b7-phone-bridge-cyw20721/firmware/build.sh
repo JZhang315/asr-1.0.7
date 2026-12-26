@@ -1,0 +1,25 @@
+#!/bin/bash
+# Builds the program for the CYW20721B2 without ModusToolbox. Needs: arm-none-eabi-gcc, perl, and setup.sh run once.
+# Usage: build.sh            -> release/b7.hex, used by flash.sh      build.sh debug -> build/debug/, with log output on the pad LOG, used by flash.sh debug
+# Several boards near each other need different Bluetooth addresses:  BDADDR=20721B210FB9 ./build.sh
+set -e; cd "$(dirname "$0")"; T=$PWD; D=$T/dev-env; B=$D/20721B2/COMPONENT_20721B2; I=$B/internal/20721B2; APP=${APP:-b7}
+SRC=${SRC:-$(ls $T/src/*.c $T/src/chip/*.c)}; LIBS=${LIBS:-sco_aud_hook_lib.a i2s_aud_record_lib.a}; X=${CROSS:-arm-none-eabi-}
+[ -n "$OUT" ] || [ "$1" = debug ] || [ "$APP" != b7 ] || RELEASE=1      # the normal program goes to release/
+SUB=; if [ "$1" = debug ]; then SUB=/debug; fi; KEEP=${OUT:-$T/build$SUB}; mkdir -p "$KEEP"; OUT=$(mktemp -d); trap 'cp -f "$OUT"/*.log "$OUT"/*.txt "$KEEP"/ 2>/dev/null || true' EXIT     # every build starts in a new empty folder; nothing is deleted
+btp(){ sed -n "s/^[[:space:]]*$1 = \([0-9xA-Fa-f]*\).*/\1/p" $B/platforms/20721_OCF.btp; }
+PE=$(sed -n 's/^CY_PATCH_ENTRIES_BASE=//p' $I/patches_CYW920721B2EVK_02/firmware_resource_usage.inc)
+DEF="-DCYW20721B2=1 -DBCM20721B2=1 -DBCM20721=1 -DCYW20721=1 -DCHIP=20721 -DAPP_CHIP=20721 -DOTA_CHIP=20721 -DCHIP_REV_A_20721B2=1 -DCOMPILER_ARM -DSPAR_APP_SETUP=application_setup -D__TARGET_CPU_CORTEX_M4 -D__ARMCC_VERSION=400677 -DPLATFORM=\"B7_BRIDGE\" -DCYW920721B2EVK_02 -DHCI_UART_MAX_BAUD=4000000 -DHCI_UART_DEFAULT_BAUD=3000000 -DCY_PLATFORM_SWDCK=WICED_P02 -DCY_PLATFORM_SWDIO=WICED_P03 -DWICED_SDK_MAJOR_VER=4 -DWICED_SDK_MINOR_VER=7 -DWICED_SDK_REV_NUMBER=0 -DWICED_SDK_BUILD_NUMBER=23736 -DWICED_HCI_TRANSPORT_UART=1 -DWICED_HCI_TRANSPORT_SPI=2 -DWICED_HCI_TRANSPORT=1 -DSS_LOCATION=$(btp DLConfigSSLocation) -DVS_LOCATION=$(btp DLConfigVSLocation) -DDS_LOCATION=$(btp ConfigDSLocation) -DDS2_LOCATION=$(btp ConfigDS2Location) -DCY_PATCH_ENTRIES_BASE=$PE -DSPAR_CRT_SETUP=spar_crt_setup -DLD_LEC_TAPS=256 -DCOMPONENT_btstack_v1 -DCOMPONENT_20721B2"
+[ "$1" = debug ] && DEF="$DEF -DWICED_BT_TRACE_ENABLE -DB7_LOG"
+CPU="-mcpu=cortex-m4 -mthumb -mlittle-endian -mfloat-abi=hard -mfpu=fpv4-sp-d16"
+INC="-I$T/src -I$T/src/chip $(for d in $I $B/include $B/include/hal $B/include/internal $B/include/stack $B/WICED/common $D/btsdk-include $D/TARGET_CYW920721B2EVK-02 $EXTRA_INC; do echo -I$d; done)"
+CF="-c -g -Os -std=gnu11 -funsigned-char -ffunction-sections -Wall -Wno-strict-aliasing -Wno-unused-variable -Wno-unused-function -mlong-calls -ffreestanding -fshort-wchar $CPU $DEF $INC @$I/gcc/20721B2.cflag"
+bash $B/make/scripts/bt_gen_lib_installer.bash --shell= --scripts=$B/make/scripts --out=$OUT/lib_installer.c $(for l in $LIBS; do echo $B/libraries/prebuilt/$l; done) >"$OUT"/gen.txt
+N=0; for f in $SRC $OUT/lib_installer.c $B/WICED/common/spar_setup.c $B/platforms/wiced_platform.c $EXTRA_SRC; do ${X}gcc $CF $(case $f in */line_dsp.c|*/voice.c|*/delay.c|*/rate.c|*/caller_id.c) echo -O2;; esac) -o $OUT/$(basename ${f%.c}).o $f 2>$OUT/$(basename ${f%.c}).log & done; wait
+{ grep -hE "error" $OUT/*.log; grep -hE "warning" $OUT/*.log | grep -vE "dev-env|cflag|command-line"; } | head -${MAXERR:-40} || true; grep -lE "error" $OUT/*.log && exit 1
+bash $B/make/scripts/bt_pre_build.bash --shell= --scripts=$B/make/scripts --patch=$I/patches_CYW920721B2EVK_02/patch.sym --ld=$OUT/$APP.ld --defs="BTP=$B/platforms/20721_OCF.btp DS_UPGRADE=0 FLASH0_BEGIN_ADDR=0x00500000 FLASH0_LENGTH=0x00100000 SRAM_BEGIN_ADDR=0x00200000 SRAM_LENGTH=0x00070000 AON_AREA_END=0x00284000 ISTATIC_BEGIN=0x500C00 ISTATIC_LEN=0x400 NUM_PATCH_ENTRIES=256" >>$OUT/gen.txt
+${X}gcc $CPU -nostartfiles -nodefaultlibs -nostdlib -Wl,--gc-sections -Wl,--entry=spar_crt_setup -Wl,--no-warn-mismatch -Wl,--just-symbols=$I/patches_CYW920721B2EVK_02/patch.sym -T$OUT/$APP.ld -Wl,-Map,$OUT/$APP.map -o $OUT/$APP.elf $OUT/*.o -Wl,--start-group $(for l in $LIBS; do echo $B/libraries/prebuilt/$l; done) $EXTRA_LIBS -Wl,--end-group -lm -lgcc 2>$OUT/link.log || { grep -E "undefined|error|overflow" $OUT/link.log | sort -u | head -${MAXERR:-40}; exit 1; }
+bash $B/make/scripts/bt_post_build.bash --shell= --cross=$X --scripts=$B/make/scripts --tools=$D/btsdk-tools/Linux64 --builddir=$OUT --elfname=$APP.elf --appname=$APP --appver=0x00000000 --hdf=$I/configdef20721B2.hdf --entry=spar_crt_setup.entry --cgslist="$I/patches_CYW920721B2EVK_02/patch.cgs $B/platforms/platform.cgs" --cgsargs="-O DLConfigBD_ADDRBase:${BDADDR:-default}" --btp=$B/platforms/20721_OCF.btp --id=$B/platforms/IDFILE.txt --overridebaudfile=$B/platforms/BAUDRATEFILE.txt --chip=20721B2 --target=B7 --minidriver=$B/platforms/minidriver.hex --clflags=-NOHCIRESET --extras= > $OUT/post.txt 2>&1 || { tail -20 $OUT/post.txt; exit 1; }
+sed -n '/Patch code\|memory usage\|SRAM\|free\|available/p' $OUT/post.txt | head -12
+cp $OUT/$APP.elf $OUT/$APP.map $OUT/${APP}_download.hex $OUT/${APP}.btp $OUT/${APP}_hci_id.txt $OUT/minidriver.hex $KEEP/
+[ -n "$RELEASE" ] && cp $OUT/${APP}_download.hex release/b7.hex && cp $OUT/minidriver.hex $OUT/$APP.btp $OUT/${APP}_hci_id.txt release/
+ls -la $KEEP/${APP}_download.hex

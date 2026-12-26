@@ -1,0 +1,29 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "Chip (CYW20721)",
+      "includePath": [
+        "${workspaceFolder}/firmware/src",
+        "${workspaceFolder}/firmware/src/chip",
+        "${workspaceFolder}/firmware/dev-env/20721B2/COMPONENT_20721B2/include/**",
+        "${workspaceFolder}/firmware/dev-env/20721B2/COMPONENT_20721B2/internal/20721B2",
+        "${workspaceFolder}/firmware/dev-env/20721B2/COMPONENT_20721B2/WICED/common",
+        "${workspaceFolder}/firmware/dev-env/btsdk-include",
+        "${workspaceFolder}/firmware/dev-env/TARGET_CYW920721B2EVK-02"
+      ],
+      "defines": ["CYW20721B2=1", "BCM20721B2=1", "BCM20721=1", "CYW20721=1", "CHIP=20721", "COMPILER_ARM", "SPAR_APP_SETUP=application_setup", "COMPONENT_btstack_v1", "COMPONENT_20721B2", "LD_LEC_TAPS=256"],
+      "compilerPath": "/usr/bin/arm-none-eabi-gcc",
+      "compilerArgs": ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=hard", "-mfpu=fpv4-sp-d16", "-ffreestanding"],
+      "cStandard": "gnu11",
+      "intelliSenseMode": "linux-gcc-arm"
+    },
+    {
+      "name": "PC tests",
+      "includePath": ["${workspaceFolder}/firmware/src", "${workspaceFolder}/firmware/tests/unit", "${workspaceFolder}/firmware/tests/sim"],
+      "compilerPath": "/usr/bin/gcc",
+      "cStandard": "gnu11",
+      "intelliSenseMode": "linux-gcc-x64"
+    }
+  ]
+}
